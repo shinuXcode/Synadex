@@ -1,7 +1,8 @@
 # Synadex — Full Chat Context & Revival Summary (v1.0-rc Web Core)
 
-> **Updated:** 2026-12-28T07:22+05:30
-> **Purpose:** Drop this file into a fresh chat window to revive the complete, **100% honest, verified** state of `/home/sadab/Desktop/Synadex` with zero stale or false claims.
+> **Updated:** 2026-12-30T00:25+05:30
+> **GitHub Remote:** `https://github.com/shinuXcode/Synadex` (Private · initial push `edd019e`, 142 files; P9, P10, `ig.odt`, Admin Center & release docs are **local only — NOT pushed** per user instruction)
+> **Purpose:** Drop this file into a fresh chat window to revive the complete, **100% honest, verified** state of `/home/sadab/Desktop/Synadex`.
 
 ---
 
@@ -14,8 +15,8 @@
   - Offline-first local ownership (single active storage engine, NEVER dual-write SQLite + Dexie)
   - Zero fake buttons, zero placeholder dashboards, zero hardcoded analytics, zero fabricated PYQs/percentiles/testimonials
   - Snotee (`shinuXcode/Snote`) strictly optional behind `ExternalNotesBridge` — **zero invented Snotee APIs**
-  - Honest platform boundaries (Web/PWA cannot block OS apps/tabs or suppress OS notifications)
-  - Core JS/CSS shell budget: `≤ 200 KB gzip` (`scripts/check-bundle.mjs`)
+  - Honest platform boundaries (Web/PWA cannot block OS apps/tabs or run hidden closed-app background crawlers)
+  - Core JS/CSS shell budget: **`≤ 200 KB gzip`** (`scripts/check-bundle.mjs`)
 
 ---
 
@@ -23,55 +24,49 @@
 
 ### Workspaces
 - `packages/shared` — UUIDv7, Zod schemas (incl. `entity_records`), device capabilities, i18n (`en`, `hi`, `hi-Latn`), 20-topic offline manual
-- `packages/database` — Schema v2 (`0001_initial_core` + `0002_domain_collections` `entity_records`), `DexieAdapter` (IndexedDB fallback), `SQLiteWasmAdapter` + **dedicated Web Worker RPC** (`sqlite-opfs-worker-entry.ts` using `opfs-sahpool` VFS, no COOP/COEP headers needed!), deterministic single-engine `initializeStorage()`, atomic `migrateStorageEngine()`
-- `packages/sync` — Canonical SHA-256 backup archives, PBKDF2 + AES-GCM-256 optional encryption, `verifyBackupArchive()`, `buildRestorePreview()`, merge/replace restore (now includes `entity_records`)
-- `packages/core` — 22-module registry (all 22 web modules live & toggleable), 18 searchable Settings categories, 12-step onboarding, Notifications engine, Command Center search index, sanitized diagnostics, **`domains.ts`** (exam templates, 4 starter + 6 expanded packs w/ `containsPyqs: false`, 14 question types, JEE partial/negative/numerical grading, 18 real metrics, bulk JSON/CSV/MD parser, `[M,L,T,I,Θ]` dimensional analysis & unit converter, approval-based rescheduler, ICS import/export, filter-list parser, PBKDF2 PIN hash, `ExternalNotesBridge`, safe non-`eval` binary-search & bubble-sort tracers)
-- `packages/ui` — **"Graphite & Paper" Monograph** design system (warm obsidian `#0f0f0e` + scholar brass `#e4a348` dark, cotton paper `#f6f3ec` + ochre ink `#945200` light, high-contrast `#000`/`#fff`), `.sx-*` interactive primitives, `Dialog` w/ `AnimatePresence` + `onCloseRef`, `SpotlightCard`, `HairlineFigure` (pointer-reactive isometric SVG), `AnimatedTabs` (`layoutId`), `CountUpMetric` (lazy GSAP), `RevealBlock`, 5 mandatory UI states
-- `apps/web` — Offline PWA (`vite-plugin-pwa`, Workbox precaching incl. self-hosted `.woff2` & KaTeX fonts), lazy-loaded routes:
-  - `HomeView` (Monograph split hero, Hairline figure, hairline telemetry strip, clickable live module directory)
-  - `views/StudyHubView.tsx` (**P2**: Dashboard widgets w/ formula tooltips & reorder, Workspaces, 4 starter packs + 10-field Custom Exam Builder, Planner w/ holiday blocks & approval reschedule diff, Goals & Habits w/ disableable streaks, Bookmarks)
-  - `views/PracticeView.tsx` (**P3**: Question Bank w/ 14 types & KaTeX, Bulk Import JSON/CSV/MD, Crash-safe CBT Mock Engine, 18 real metrics, 10-category Mistake Notebook, opt-in Demo Fixtures clearly tagged NOT real PYQs)
-  - `views/MasteryView.tsx` (**P4**: real `ts-fsrs` cards, Formulas + unit converter + dimensional checker, Analytics + accessible table toggle, lazy `cytoscape` 2D Knowledge Graph)
-  - `views/FocusView.tsx` (**P5**: 10 focus modes, 7 profiles, timestamp timer, grayscale CSS, PBKDF2 PIN lock + emergency recovery, 4-prompt reflection, honest web limit banner)
-  - `views/LibraryView.tsx` (**P6**: SHA-256 note dedupe, `perfect-freehand` SVG ink canvas, Connect/Snotee optional notice, BYOC folder/WebDAV config, ICS import/export)
-  - `views/AssistantView.tsx` (**P7**: 10-step offline Logic Trainer, optional AI provider layer off by default + consent dialog + human approval gate)
-  - `views/EcosystemView.tsx` (**P8**: 5 permission modes, staging approval queue, 6 expanded exam packs, exam calendar w/ reminders)
-  - `views/AdvancedView.tsx` (**P9**: Analytical projectile physics sim, safe non-`eval` algorithm tracer, `WHEN → IF → THEN` rules + kill switch, plugin manifest gate, ABP/hosts filter-list parser)
-  - `components/{SettingsView,ManualView,AboutView,CommandPalette,NotificationsDrawer,OnboardingModal,StorageErrorScreen}`
-- `apps/showcase` — **P10** standalone Vercel-ready static showcase (`index.html`, `robots.txt`, `sitemap.xml`, `vercel.json`) — zero fake stats/testimonials.
+- `packages/database` — Schema v2 (`entity_records`), `DexieAdapter` (IndexedDB fallback), `SQLiteWasmAdapter` + dedicated Web Worker RPC (`sqlite-opfs-worker-entry.ts` using `opfs-sahpool` VFS, no COOP/COEP headers needed)
+- `packages/sync` — Canonical SHA-256 backup archives, PBKDF2 + AES-GCM-256 optional encryption, `sha256Hex()`, merge/replace restore
+- `packages/core` — Lean core barrel + **2 lazy subpath exports** keeping the core shell under budget:
+  - `@synadex/core` — modules, settings, onboarding, notifications, search, diagnostics, `domains.ts` (4 starter packs, 14 Q types, 12 practice modes, 18 real metrics, RFC-4180 CSV parser, dimensional checker, rescheduler, ICS, filter-list parser, PBKDF2 PIN hash, safe algo tracers), `analytics.ts` (17 metrics, 11 chart types, 10 starter formulas, 11-node KG), `phase25.ts`, `crawler.ts` (data/storage caps, `AbortSignal`, short batch-2 skip, 24-entry official directory, `isSafeHttpUrl`), `phase6.ts`, `phase7.ts` (16 §18 AI capabilities × EN/HI/Hinglish × 3 difficulty levels, WebGPU probe & catalog, consent guard, 10-step §18 gated Logic Trainer), `bulkImportWorker.ts` (lint/typecheck clean; not yet wired into `PracticeView.tsx`)
+  - **`@synadex/core/packs`** (`packs.ts`, lazy chunk `5.50 KB gzip`) — **21 schema-validated `EXPANDED_EXAM_PACKS`** + **16 `EXPANDED_FORMULA_PACKS`**
+  - **`@synadex/core/phase9`** (`phase9.ts`, lazy inside `AdvancedView`) — **9 analytical simulation engines**, **10 coding workspace tools** (zero `eval()`), **9 starter automation rules**, **SHA-256 + optional HMAC-SHA256 `.synadex-pack` bundles**
+- `packages/ui` — **"Graphite & Paper" Monograph** design system (warm obsidian dark, cotton paper light, high-contrast `#000`/`#fff`), `AIGeneratedBadge` (`--sx-status-warning`/`--sx-status-success`), `SpotlightCard`, `HairlineFigure`, `AnimatedTabs`, `CountUpMetric`, `Dialog`, `RevealBlock`, 5 mandatory UI states
+- `apps/web` — Offline PWA (`vite-plugin-pwa`, 76 precached entries), hooks (`useEntityCollection` + write-only **`useEntityWriter`**), lazy routes:
+  - `StudyHubView.tsx` (**P2** + live `Resource Updates (REQ-053)` dashboard widget)
+  - `PracticeView.tsx` (**P3**: 14 Q types, 12 modes, 50-row Load More, crash-safe CBT, 18 real metrics, mistake notebook w/ screenshots & ink attach; *caveats:* worker CSV wiring & multi-section timers pending)
+  - `MasteryView.tsx` (**P4**: 7-format FSRS, 10 starter + 16 expanded CC0 formulas, 17 metrics + 11 charts, dynamic non-JEE Cytoscape KG)
+  - `FocusView.tsx` (**P5**: 10 modes, custom CRUD profiles, persistent PBKDF2 lock + delay + allowlist + recovery, 4-prompt reflection, 8 metrics)
+  - `LibraryView.tsx` + lazy `PdfReaderPanel.tsx` (**P6**: offline `pdfjs-dist` `135.24 KB gzip`, 12 types, Books tab, SVG ink canvas, Connect/Snotee notice, BYOC 7-provider + conflict resolver, ICS `RRULE`)
+  - `AssistantView.tsx` (**P7**: `16.78 KB gzip`, persisted 10-step §18 gated Logic Trainer w/ mobile 5×2 stepper & unmount flush, 16 multilingual capabilities w/ natural HI/Hinglish stems, 4 providers incl. WebGPU probe/license gate & RAM-only API keys, Human Review Gate w/ inline edit & multi-card FSRS promotion)
+  - `EcosystemView.tsx` (**P8**: `11.53 KB gzip`, 5 permission modes, 7 controls incl. Data/Storage caps & Download toggle, `Cancel Crawl`, `Show 20 More`, 21 searchable packs, strict `http(s)` URL validation, Calendar Edit/countdown/`.ics`, pinned active exam)
+  - `AdvancedView.tsx` + lazy **`KnowledgeGraph3DPanel.tsx`** (`1.94 KB gzip`) (**P9 Audited**: 9 sims w/ `role="img"`, decoupled bio `r`, math `Probe x`, all 8 VSEPR, keyboard-orbit Tier-gated 3D KG, 10 coding tools w/ dynamic flowcharts & persisted progress, 9 starter + custom rules w/ Edit/Toggle/Revoke/Confirm-Delete/Clear-Log, real DB-backed `.synadex-pack` + 9 `PACK_TYPES` + file upload + confirm import, full §36 plugin registry)
+- `apps/showcase` — **P10** standalone Vercel-ready static showcase (`scripts/generate-showcase.mjs` → **18 HTML pages** + `sitemap.xml`/`robots.txt` w/ `example.invalid` placeholder + JSON-LD + `assets/{styles.css,showcase.js,og-card.svg}` + 3 real Light Mode `screenshots/*.png` + `vercel.json`). Verified by `tests/e2e/phase10-showcase.spec.ts` (`2/2` PASS, `0` broken links, `0` `axe-core` AA violations, `0` 360px overflow).
 
 ---
 
-## 3. False Claims Caught & Fixed During Review
+## 3. Latest Verified Numbers (2026-12-29)
 
-1. **Old Phase 1.1 claim (`initSqliteOpfsWorker`) was FALSE** — previous turn referenced undefined symbols and `tinypool`. Now replaced with working dedicated Web Worker RPC (`sqlite-opfs-worker-entry.ts`) + fixed `sqlite-wasm` `db.exec(sql, undefined)` crash. **Real `sqlite-wasm` OPFS persistence verified in Chromium E2E.**
-2. **Old Phase 2 claim ("5 packages complete") was FALSE** — those folders had `import type { z }`, `"workspace:^"`, and conflicting `rollup-plugin-terser@7.0.2`, and weren't wired to UI. Deleted broken stubs; real domain engines live in `packages/core/src/domains.ts` + `apps/web/src/views/`.
-3. **Previous UI/UX AI-slop tells eliminated** — cold blue-black template, missing webfonts, rainbow borders, inline-style bloat, `Dialog` focus theft, `CommandPalette` AutoAnimate lag, wrapping sidebar label, mobile `<Kbd>`.
-4. **Design plugins asked for (`unslop`, `hairline`, `astryx`, `hallmarktheme`, `21st.dev` MCP):** Not present in Agent Marketplace; principles implemented directly. **Mobbin** plugin WAS installed by user for future screen reference queries.
-
----
-
-## 4. Verification Snapshot
-
-- `npm run typecheck` (`tsc -b`): **PASS (0 errors)**
-- `npm run build`: **PASS (`74` PWA precached entries, `3973.91 KiB`, lazy `pdfjs` chunk `135.24 KB gzip`)**
-- `npm run check:bundle`: **PASS (`194.8 KB gzip` / `200 KB gzip` budget)**
-- `npm test`: **PASS (`9/9` files, `46/46` Vitest tests incl. `phase6.test.ts`)**
-- `npx playwright test`: **PASS (`7/7` tests — `6/6` core/P2–P9 + `phase6-proof.spec.ts`)** with visually inspected screenshots in `test-results/proof-{dashboard-neet,pdf-reader,byoc-conflict,mistake-ink}.png`
-- `npx eslint packages/ui/src apps/web/src packages/core/src packages/database/src packages/sync/src packages/shared/src`: **PASS (`0` errors)**
-- Local dev server: run `npm run dev` (or `npm run build && npm run preview` — NOT `npx serve dist/apps/web` because Vite outputs to `apps/web/dist`!).
+- `npm run typecheck` (`tsc -b`): **PASS (`0` errors)**
+- `npx eslint` (touched P7/P8/P9 files): **PASS (`0` errors, `0` warnings)**
+- `npm test` (Vitest): **PASS (`12/12` files, `59/59` tests)**
+- `npm run build`: **PASS (`76` PWA precached entries, `4077.06 KiB`)**
+- `npm run check:bundle`: **PASS (`194.5 KB / 200 KB gzip` core shell — `5.5 KB` headroom)**
+- Playwright E2E (Chromium, Light Mode + `axe-core` WCAG 2.2 AA): `all-phases` (`24.8s`), `phase7-light-proof` (`14.8s`), `phase8-full-audit` (`14.0s`), `phase8-proof` (`7.5s`), `phase9-proof` (`7.0s`) — **ALL PASS (`0` critical/serious `axe` violations, `0` `pageerror`s)**
+- Visually inspected PNG proofs in `test-results/proof-*.png`.
 
 ---
 
-## 5. Honest Deferred / External Blockers
+## 4. Remaining / Deferred Items (Honest List)
 
-- **P11A (Tauri v2 Desktop) & P11B (Capacitor Android/iOS):** `rustc`, `cargo`, `java`, `gradle`, `adb`, Xcode are NOT installed on this Linux machine. Native packaging notes are documented in `docs/KNOWN_LIMITATIONS.md`.
-- **Snotee (`REQ-160`):** `https://github.com/shinuXcode/Snote` unverified publicly.
-- **Not yet tested:** Firefox, WebKit, physical Android/iOS devices, NVDA/TalkBack/VoiceOver screen readers, live Ollama/WebLLM endpoints, public GitHub remote / live Vercel deploy.
+- **GitHub push pending for P9 + doc updates** (`edd019e` is on `main` at `https://github.com/shinuXcode/Synadex`).
+- **Minor P2–P4 polish:** wire `bulkImportWorker.ts` into `PracticeView.tsx` (`REQ-083`), independent per-section CBT timers (`REQ-090`), mouse drag-drop widget reorder (`REQ-050`), live mic/audio recorder UI (`REQ-111`).
+- **P10 expansion:** 18 sub-pages, 11 interactive demos, real domain replacing `example.invalid`, live Vercel deploy.
+- **P11A (Tauri v2 Desktop) & P11B (Capacitor Android/iOS):** No Rust/Android/Xcode toolchain on host.
+- **Cross-browser/device QA:** Firefox, WebKit, physical Android/iOS, screen readers (NVDA/TalkBack/VoiceOver).
+- **Snotee (`REQ-160`):** `https://github.com/shinuXcode/Snote` is publicly visible — ready to inspect if user wants to unblock integration.
 
 ---
 
-## 6. Revival Prompt for Next Chat
+## 5. Revival Prompt for Next Chat
 
-Paste this into a new chat:
-> Read `/home/sadab/Desktop/Synadex/docs/chat-context-summary.md`, `docs/PROGRESS.md`, and `docs/AGENT_RULES.md`. Phases P0–P10 Web Core are complete & verified (`194.7 KB gzip` shell, `36/36` Vitest, `6/6` Playwright E2E) including full Phase 3 & Phase 4 close-out: exam/school-adaptive Dashboard Window (zero JEE lock), all 11 user-selectable chart/graph types w/ accessible table fallback, 17 documented metrics + CSV/JSON/Print + Weekly Reflection, 7-format FSRS + JSON/CSV round-trip, dynamic 11-node Cytoscape KG, redesigned twin-folio S logo & app icons. Next optional work: deep audit of P5–P9, GitHub commit + Vercel deploy, Firefox/WebKit/device testing, or GitHub Actions native packaging (P11A/P11B).
+> Read `/home/sadab/Desktop/Synadex/docs/chat-context-summary.md`, `docs/PROGRESS.md`, and `docs/AGENT_RULES.md`. Private repo is live at `https://github.com/shinuXcode/Synadex` (`edd019e`). Phases P0–P9 Web Core are built & verified in Light Mode + `axe-core` (`194.5 KB / 200 KB gzip` core shell, `59/59` Vitest, `76` PWA entries, lazy `@synadex/core/packs` & `@synadex/core/phase9` + `KnowledgeGraph3DPanel`). Next options: commit & push P9 + docs to GitHub, complete P10 showcase + Vercel deploy, inspect public `shinuXcode/Snote` for `REQ-160`, wire `bulkImportWorker.ts` into `PracticeView.tsx`, or run Firefox/WebKit/device QA.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0f0f0e"/>
+  <rect x="36" y="36" width="1128" height="558" rx="18" fill="#161614" stroke="rgba(244,240,232,0.14)" stroke-width="2"/>
+  <rect x="96" y="108" width="64" height="64" rx="14" fill="#0f0f0e" stroke="rgba(244,240,232,0.22)" stroke-width="2"/>
+  <path d="M139 127H121.5A6.5 6.5 0 0 0 121.5 140" stroke="#f4f0e8" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <path d="M116.5 153H134A6.5 6.5 0 0 0 134 140" stroke="#f4f0e8" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+  <path d="M128 135.4L132.6 140L128 144.6L123.4 140Z" fill="#e4a348"/>
+  <text x="182" y="152" fill="#f4f0e8" font-family="system-ui, sans-serif" font-size="38" font-weight="700">Synadex</text>
+  <text x="96" y="255" fill="#f4f0e8" font-family="Georgia, serif" font-size="68" font-weight="500">Local-First Study Operating System</text>
+  <text x="96" y="328" fill="#b8b2a5" font-family="system-ui, sans-serif" font-size="28">Offline SQLite WASM · CBT Mocks · FSRS · Focus Shield · Consent-Gated AI</text>
+  <rect x="96" y="420" width="320" height="52" rx="10" fill="rgba(228,163,72,0.14)" stroke="#e4a348" stroke-width="1.5"/>
+  <text x="122" y="454" fill="#e4a348" font-family="ui-monospace, monospace" font-size="22" font-weight="600">MIT · ZERO TELEMETRY</text>
+</svg>

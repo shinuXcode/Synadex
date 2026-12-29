@@ -7,7 +7,10 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./packs": "./src/packs.ts"
+    "./packs": "./src/packs.ts",
+    "./phase9": "./src/phase9.ts",
+    "./admin": "./src/adminNotifications.ts",
+    "./job-queue": "./src/jobQueue.ts"
   },
   "dependencies": {
     "@synadex/database": "0.1.0",

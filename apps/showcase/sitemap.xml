@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://example.invalid/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/features</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/download</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/exams</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/focus-shield</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/ai-learning</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/snotee</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/connect</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/byoc</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/privacy</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/docs</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/manual</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/roadmap</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/changelog</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/open-source</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/about</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/faq</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.invalid/contact</loc><changefreq>monthly</changefreq></url>
 </urlset>

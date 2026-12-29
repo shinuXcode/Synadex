@@ -17,7 +17,7 @@ import {
 import type { BackupArchive } from '@synadex/shared';
 import type { RestorePreview } from '@synadex/sync';
 import { buildRestorePreview } from '@synadex/sync';
-import { Badge, Button, Card, Dialog, Input, PageIconFrame, Select, StateError, StateSuccess, Switch } from '@synadex/ui';
+import { Badge, Button, Card, Dialog, HoldToConfirmButton, Input, PageIconFrame, Select, StateError, StateSuccess, Switch } from '@synadex/ui';
 import { useAppStore } from '../store';
 
 function downloadJson(filename: string, text: string) {
@@ -691,15 +691,14 @@ export function SettingsView() {
           </p>
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
             <Button onClick={() => setConfirmWipeOpen(false)}>Cancel</Button>
-            <Button
-              variant="danger"
-              onClick={async () => {
+            <HoldToConfirmButton
+              label="Hold to Wipe"
+              holdMs={1200}
+              onConfirm={async () => {
                 await wipeAllLocalData();
                 setConfirmWipeOpen(false);
               }}
-            >
-              Confirm Wipe
-            </Button>
+            />
           </div>
         </div>
       </Dialog>

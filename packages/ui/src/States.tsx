@@ -5,11 +5,94 @@ import { Button, Card } from './Primitives';
 export function StateLoading({ label = 'Loading…' }: { label?: string }) {
   return (
     <Card padding={18}>
-      <div role="status" aria-live="polite" style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--sx-text-secondary)', fontSize: '0.875rem' }}>
-        <Loader2 size={17} className="sx-spin" />
-        <span>{label}</span>
+      <div role="status" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--sx-text-secondary)', fontSize: '0.875rem' }}>
+          <Loader2 size={17} strokeWidth={1.75} className="sx-spin" />
+          <span>{label}</span>
+        </div>
+        <div className="sx-skeleton" style={{ height: 14, width: '62%' }} aria-hidden="true" />
+        <div className="sx-skeleton" style={{ height: 12, width: '88%' }} aria-hidden="true" />
       </div>
     </Card>
+  );
+}
+
+/**
+ * Press-and-hold destructive action button (ig.odt: Hold to confirm).
+ * Prevents accidental wipes while remaining keyboard-accessible via Space/Enter hold.
+ */
+export function HoldToConfirmButton({
+  label,
+  holdMs = 1100,
+  onConfirm,
+  disabled
+}: {
+  label: string;
+  holdMs?: number;
+  onConfirm: () => void | Promise<void>;
+  disabled?: boolean;
+}) {
+  const [progress, setProgress] = React.useState(0);
+  const rafRef = React.useRef<number | null>(null);
+  const startRef = React.useRef<number | null>(null);
+  const firedRef = React.useRef(false);
+
+  const stop = React.useCallback(() => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    startRef.current = null;
+    setProgress(0);
+  }, []);
+
+  const tick = React.useCallback(() => {
+    if (startRef.current === null) return;
+    const pct = Math.min(1, (performance.now() - startRef.current) / holdMs);
+    setProgress(pct);
+    if (pct >= 1) {
+      if (!firedRef.current) {
+        firedRef.current = true;
+        stop();
+        void onConfirm();
+      }
+      return;
+    }
+    rafRef.current = requestAnimationFrame(tick);
+  }, [holdMs, onConfirm, stop]);
+
+  const start = React.useCallback(() => {
+    if (disabled) return;
+    firedRef.current = false;
+    startRef.current = performance.now();
+    rafRef.current = requestAnimationFrame(tick);
+  }, [disabled, tick]);
+
+  React.useEffect(() => stop, [stop]);
+
+  return (
+    <Button
+      variant="danger"
+      disabled={disabled}
+      className="sx-hold-btn"
+      aria-label={`${label} (hold for ${Math.round(holdMs / 100) / 10} seconds)`}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onKeyDown={(e) => {
+        if ((e.key === ' ' || e.key === 'Enter') && startRef.current === null) {
+          e.preventDefault();
+          start();
+        }
+      }}
+      onKeyUp={(e) => {
+        if (e.key === ' ' || e.key === 'Enter') stop();
+      }}
+    >
+      <span className="sx-hold-fill" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <span style={{ position: 'relative', zIndex: 1 }}>
+        {progress > 0 ? `Hold… ${Math.round(progress * 100)}%` : label}
+      </span>
+    </Button>
   );
 }
 

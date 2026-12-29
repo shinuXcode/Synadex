@@ -263,11 +263,13 @@ export function PracticeView() {
   const [mistakeFilter, setMistakeFilter] = useState<'all' | 'open' | 'resolved'>('all');
   const [mistakeCatFilter, setMistakeCatFilter] = useState<'all' | MistakeCategory>('all');
 
-  // Import state
+  // Import state (Web Worker offloaded — REQ-083)
   const [importFormat, setImportFormat] = useState<'json' | 'csv' | 'markdown'>('json');
   const [importText, setImportText] = useState('');
   const [skipDuplicates, setSkipDuplicates] = useState(true);
   const [importPreview, setImportPreview] = useState<ReturnType<typeof parseQuestionsBulk> | null>(null);
+  const [importParsing, setImportParsing] = useState(false);
+  const [importEngineLabel, setImportEngineLabel] = useState<'worker' | 'main' | null>(null);
 
   // CBT live local draft mirror (avoids SQLite write race on rapid keystrokes)
   const storedSession = cbtDraft.items[0];
@@ -700,6 +702,48 @@ export function PracticeView() {
     reader.readAsText(file);
   };
 
+  const runBulkValidation = async () => {
+    const existingStems = questions.items.map((q) => q.data.stem);
+    setImportParsing(true);
+    try {
+      if (typeof Worker !== 'undefined') {
+        const res = await new Promise<ReturnType<typeof parseQuestionsBulk>>((resolve, reject) => {
+          const worker = new Worker(
+            new URL('../../../../packages/core/src/bulkImportWorker.ts', import.meta.url),
+            { type: 'module' }
+          );
+          const id = Date.now();
+          const timer = window.setTimeout(() => {
+            worker.terminate();
+            reject(new Error('Worker timeout'));
+          }, 15_000);
+          worker.onmessage = (ev: MessageEvent<{ id: number; type: string; valid: QuestionRecord[]; errors: string[]; duplicates: number; duplicateStems: string[] }>) => {
+            if (ev.data?.id !== id) return;
+            window.clearTimeout(timer);
+            worker.terminate();
+            if (ev.data.type === 'error') reject(new Error(ev.data.errors[0] ?? 'Worker parse error'));
+            else resolve({ valid: ev.data.valid, errors: ev.data.errors, duplicates: ev.data.duplicates, duplicateStems: ev.data.duplicateStems });
+          };
+          worker.onerror = (e) => {
+            window.clearTimeout(timer);
+            worker.terminate();
+            reject(new Error(e.message || 'Worker unavailable'));
+          };
+          worker.postMessage({ type: 'parse', id, format: importFormat, raw: importText, existingStems });
+        });
+        setImportPreview(res);
+        setImportEngineLabel('worker');
+        return;
+      }
+    } catch {
+      // Fallback cleanly to main-thread parser
+    } finally {
+      setImportParsing(false);
+    }
+    setImportPreview(parseQuestionsBulk(importText, importFormat, existingStems));
+    setImportEngineLabel('main');
+  };
+
   const commitImport = async () => {
     if (!importPreview) return;
     const existingSet = new Set(questions.items.map((q) => q.data.stem.trim().toLowerCase()));
@@ -942,6 +986,38 @@ export function PracticeView() {
                     {String(Math.floor(remainingSec / 60)).padStart(2, '0')}:{String(remainingSec % 60).padStart(2, '0')}
                   </div>
                 </div>
+
+                {/* Multi-Section Navigation & Time Allocation Bar (REQ-090) */}
+                {(() => {
+                  const sections = new Map<string, { firstIdx: number; count: number; spentSec: number }>();
+                  localSess.questionIds.forEach((qid, idx) => {
+                    const subj = validQuestionMap.get(qid)?.subject ?? 'General';
+                    const prev = sections.get(subj);
+                    const spent = localSess.timeByQuestion[qid] ?? 0;
+                    if (!prev) sections.set(subj, { firstIdx: idx, count: 1, spentSec: spent });
+                    else { prev.count++; prev.spentSec += spent; }
+                  });
+                  if (sections.size <= 1) return null;
+                  const perSectionBudget = Math.floor(localSess.durationSec / sections.size);
+                  return (
+                    <div role="group" aria-label="Exam sections" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                      {Array.from(sections.entries()).map(([subj, info]) => {
+                        const isCur = currentQ.subject === subj;
+                        const secLeft = Math.max(0, perSectionBudget - info.spentSec);
+                        return (
+                          <Button
+                            key={subj}
+                            size="sm"
+                            variant={isCur ? 'primary' : 'ghost'}
+                            onClick={() => jumpToQuestion(info.firstIdx)}
+                          >
+                            {subj} ({info.count}) · {Math.floor(secLeft / 60)}:{String(secLeft % 60).padStart(2, '0')}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
 
                 <div style={{ fontSize: '1rem', lineHeight: 1.65, marginBottom: 14 }}>
                   <MathText text={currentQ.stem} />
@@ -1319,8 +1395,8 @@ export function PracticeView() {
             style={{ padding: 12, fontSize: '0.8rem', minHeight: 160, resize: 'vertical', width: '100%' }}
           />
           <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Button onClick={() => setImportPreview(parseQuestionsBulk(importText, importFormat, questions.items.map((q) => q.data.stem)))}>
-              <Upload size={14} strokeWidth={1.75} /> Validate &amp; Preview
+            <Button disabled={importParsing} onClick={() => void runBulkValidation()}>
+              <Upload size={14} strokeWidth={1.75} /> {importParsing ? 'Validating…' : 'Validate & Preview'}
             </Button>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
               <input type="checkbox" checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} />
@@ -1343,6 +1419,7 @@ export function PracticeView() {
             <div style={{ marginTop: 12 }}>
               <div className="sx-mono" style={{ fontSize: '0.78rem', color: 'var(--sx-text-secondary)', marginBottom: 8 }}>
                 Valid: {importPreview.valid.length} · Errors: {importPreview.errors.length} · Duplicates (incl. existing bank): {importPreview.duplicates}
+                {importEngineLabel ? ` · Parsed via ${importEngineLabel === 'worker' ? 'Web Worker (off-main-thread)' : 'main-thread fallback'}` : ''}
               </div>
               {importPreview.errors.length > 0 && (
                 <div style={{ marginBottom: 10 }}>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BYOC Storage & Sync — Synadex</title>
+    <meta name="description" content="Bring Your Own Cloud with 7 providers, SHA-256 conflict detection, and zero silent overwrites." />
+    <link rel="canonical" href="https://example.invalid/byoc" />
+    <meta property="og:title" content="BYOC Storage & Sync — Synadex" />
+    <meta property="og:description" content="Bring Your Own Cloud with 7 providers, SHA-256 conflict detection, and zero silent overwrites." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://example.invalid/assets/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <rect width="32" height="32" rx="7" fill="#0f0f0e"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(244,240,232,0.18)" stroke-width="0.9"/>
+  <path d="M21.75 9.5H12.9A3.25 3.25 0 0 0 12.9 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M10.25 22.5H19.1A3.25 3.25 0 0 0 19.1 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M16 13.7L18.3 16L16 18.3L13.7 16Z" fill="#e4a348"/>
+</svg><span>Synadex</span></a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html">Home</a><a href="./features.html">Features</a><a href="./exams.html">Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./download.html">Download</a><a href="./docs.html">Docs</a><a href="./privacy.html">Privacy</a>
+          <span class="search-wrap">
+            <input type="search" class="search-input" aria-label="Search showcase pages" placeholder="Search…" data-site-search />
+            <div class="search-results" data-search-results hidden></div>
+          </span>
+          <button type="button" class="theme-btn" data-theme-toggle>Light Mode</button>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <div class="eyebrow">Phase 6 · Integration Explorer</div>
+      <h1>Your files live where you choose.</h1>
+      
+      <div class="demo-box">
+        <label for="int-filter"><strong>Filter Integration Status: </strong></label>
+        <select id="int-filter" data-integration-filter>
+          <option value="all">All</option>
+          <option value="live">Web Core Live</option>
+          <option value="pending">Native / Protocol Pending</option>
+        </select>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Integration</th><th>Status</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr data-int-status="live"><td>SQLite WASM OPFS Worker</td><td><span class="badge badge-ok">Live</span></td><td>Primary storage engine (single active writer)</td></tr>
+            <tr data-int-status="live"><td>Dexie IndexedDB Fallback</td><td><span class="badge badge-ok">Live</span></td><td>Automatic fallback when OPFS unavailable</td></tr>
+            <tr data-int-status="live"><td>Local Folder &amp; WebDAV Probe</td><td><span class="badge badge-ok">Live</span></td><td>Zero silent overwrite conflict resolver</td></tr>
+            <tr data-int-status="live"><td>Ollama / Offline AI</td><td><span class="badge badge-ok">Live</span></td><td>Consent-gated local inference</td></tr>
+            <tr data-int-status="pending"><td>OAuth Cloud Tokens (Drive/Dropbox/OneDrive)</td><td><span class="badge badge-warn">P11B</span></td><td>Native keystore required</td></tr>
+            <tr data-int-status="pending"><td>Snotee Adapter (REQ-160)</td><td><span class="badge badge-warn">Contract Pending</span></td><td>Public repo ready to inspect</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </main>
+    <footer class="container">
+      <div class="footer-grid">
+        <div><strong>Product</strong><a href="./features.html">Features</a><a href="./exams.html">Supported Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./ai-learning.html">AI Learning</a></div>
+        <div><strong>Integrations</strong><a href="./snotee.html">Snotee Bridge</a><a href="./connect.html">Synadex Connect</a><a href="./byoc.html">BYOC Storage</a><a href="./download.html">Download</a></div>
+        <div><strong>Resources</strong><a href="./docs.html">Documentation</a><a href="./manual.html">User Manual</a><a href="./roadmap.html">Roadmap</a><a href="./changelog.html">Changelog</a></div>
+        <div><strong>Project</strong><a href="./privacy.html">Privacy</a><a href="./open-source.html">Open Source</a><a href="./about.html">About</a><a href="./faq.html">FAQ</a><a href="./contact.html">Contact</a></div>
+      </div>
+      <div class="mono">Synadex — MIT Licensed. Zero fabricated testimonials, user counts, ratings, or PYQs. Verify official exam notices directly.</div>
+    </footer>
+    <script src="./assets/showcase.js" defer></script>
+  </body>
+</html>

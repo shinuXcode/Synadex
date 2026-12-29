@@ -1,7 +1,8 @@
 # Synadex — Project Progress & Resumable Status Log (v1.0-rc Web Core)
 
-> **Last Updated:** 2026-12-28T07:22+05:30
-> **Active Status:** **Web Core Phases P1–P10 Complete & Verified (Real SQLite WASM OPFS Worker + Dexie Parity)**
+> **Last Updated:** 2026-12-30T00:25+05:30
+> **GitHub Remote:** `https://github.com/shinuXcode/Synadex` (Private · initial push `edd019e`; P9, P10, `ig.odt`, Admin Center & release docs are **local only — not pushed**)
+> **Active Status:** **ALL Web Core Phases P0–P10 + P11C Release Docs + Admin Notification Center + `docs/ig.odt` Upgrades Complete & Verified (`67/67` Vitest · `195.7 KB / 200 KB gzip` core shell)**
 > **Deferred / Toolchain Blocked:** **P11A (Tauri v2 desktop binaries) & P11B (Capacitor Android/iOS binaries) — `rustc`, `cargo`, `java`, `gradle`, `adb`, Xcode are NOT installed on this Linux host.**
 
 ---
@@ -20,11 +21,11 @@
 | P6 | Library, Offline PDF, Ink, Connect, BYOC & ICS | Web/PWA | **Complete & Tested** | `LibraryView.tsx` + `PdfReaderPanel.tsx` + `phase6.ts`: lazy `pdfjs-dist` offline reader w/ search & reload progress, 12 content types, Books tab, SVG ink export & Mistake ink attachment (`REQ-102`), 8-step Connect + 9 controls (Snotee `REQ-160` still unverified), 7-provider BYOC + SHA-256 conflict resolver (`Keep Local/Remote/Both`), `.ics` file open + `RRULE` round-trip |
 | P7 | Optional AI & Logic-Building Mode | Web/PWA | **Complete & Tested** | `AssistantView.tsx` + `phase7.ts` + `AIGeneratedBadge.tsx`: exact 10-step §18 gated Logic Trainer (persisted draft, 8 domains, Step 6 attempt gate, domain hints, Alt+←/→ nav, Library/Review export), all 16 multilingual (`en`/`hi`/`hi-Latn`) capabilities, 4 providers (Offline, Ollama, OpenAI-compatible w/ RAM-only key, WebGPU probe + license-gated `@mlc-ai/web-llm` adapter), multi-card Human Review Gate; `phase7.test.ts` + `phase7-proof.spec.ts` + 2 inspected PNGs |
 | P8 | Discovery, Auto Crawler, Expanded Packs & Exam Calendar | Web/PWA | **Complete & Tested** | `EcosystemView.tsx` + `crawler.ts` + lazy `@synadex/core/packs` (`5.5 KB gzip`): 5 modes + all 7 controls (data/storage caps, download toggle), `Cancel Crawl`, 24-entry official directory, short batch-2 skip, `Show 20 More`, 21 exam packs + 16 formula packs, strict `http(s)` URL guards, Calendar Edit/countdown/`.ics`, live `Resource Updates` widget; `phase8-full-audit.spec.ts` + `axe-core` AA |
-| P9 | Advanced Lab (Sims, Coding, Auto, Packs, Plugins) | Web/PWA | **Complete & Tested** | `AdvancedView.tsx`, analytical projectile physics sim, safe non-`eval` binary-search/bubble-sort tracer, `WHEN → IF → THEN` rules + kill switch, filter-list parser, plugin manifest gate |
-| P10 | Public Showcase Website (Vercel) | Static Web | **Complete (Ready to Deploy)** | `apps/showcase/{index.html,robots.txt,sitemap.xml,vercel.json}` — 0 fabricated stats/testimonials |
+| P9 | Advanced Lab (Sims, Coding, Auto, Packs, Plugins, 3D KG) | Web/PWA | **Complete & Audited** | `AdvancedView.tsx` + lazy `@synadex/core/phase9` + lazy `KnowledgeGraph3DPanel.tsx` (`1.94 KB gzip`): 9 analytical sims (decoupled bio `r`, math `Probe x`, all 8 VSEPR, `role="img"` SVGs), GPU-gated 3D KG w/ keyboard orbit, 10 coding tools w/ dynamic flowcharts & persisted checklist/challenges, 9 starter + custom rules w/ Edit/Toggle/Grant/Revoke/Confirm-Delete/Clear-Log, real DB-backed `.synadex-pack` w/ 9 `PACK_TYPES` + file upload + confirm import, full §36 plugin registry; `phase9.test.ts` (4/4) + `phase9-proof.spec.ts` PASS |
+| P10 | Public Showcase Website (Vercel) | Static Web | **Complete & Verified Locally** | `scripts/generate-showcase.mjs` → 18 HTML pages + `sitemap.xml` + `robots.txt` + `og-card.svg` + 11 interactive elements + 3 real Light Mode PNGs in `apps/showcase/`; `tests/e2e/phase10-showcase.spec.ts` PASS (0 broken links, 0 console errors, 0 `axe-core` critical/serious AA violations, 0 360px overflow; `example.invalid` placeholder & live Vercel deploy pending) |
 | P11A | Native Desktop Packaging (Tauri v2) | Win/Mac/Linux | **Deferred — No Toolchain** | `rustc`/`cargo` not installed on this host (see `docs/KNOWN_LIMITATIONS.md`) |
 | P11B | Native Mobile Packaging (Capacitor + Kotlin/Swift) | Android/iOS | **Deferred — No Toolchain** | `java`/`gradle`/`adb`/Xcode not installed on this host (see `docs/KNOWN_LIMITATIONS.md`) |
-| P11C | Final QA, Docs & Release Audit | Web Core | **Partial (Web Verified)** | `tsc -b` 0 errors, `194.4 KB gzip` core shell (`5.6 KB` headroom), `56/56` Vitest (`11/11` files), Playwright E2E + Light Mode proof PNGs; real-hardware & SR audits deferred |
+| P11C | Final QA, Docs & Release Audit | Web Core | **Complete (Web Verified)** | All 7 release docs (`INSTALLATION`, `DEVELOPMENT`, `API_DOCS`, `DATABASE_SCHEMA`, `MIGRATION_GUIDE`, `RELEASE_CHECKLIST`, `KNOWN_LIMITATIONS`), `67/67` Vitest (`13/13` files), `78` PWA entries, `195.7 KB / 200 KB gzip`, Light Mode `axe-core` E2E proofs (`final-completion`, `phase9-proof`, `phase10-showcase`); real-hardware/Firefox/WebKit/SR audits deferred |
 
 ---
 
@@ -56,6 +57,6 @@
 - **Native toolchains absent:** `rustc`, `cargo`, `java`, `gradle`, `adb`, Xcode are NOT installed; zero fake APK/EXE/DMG binaries claimed.
 - **Snotee (`REQ-160`):** `https://github.com/shinuXcode/Snote` unverified publicly; adapter stays safely behind `ExternalNotesBridge` with zero invented Snotee APIs.
 - **Untested environments:** Firefox, WebKit, physical Android/iOS hardware, manual screen-reader checks (NVDA/TalkBack/VoiceOver), and real Ollama/WebLLM live inference.
-- **Showcase site (`apps/showcase`):** Ready to deploy to Vercel; `sitemap.xml` uses placeholder origin `example.invalid` until custom domain is chosen.
+- **Showcase site (`apps/showcase`):** All 18 pages & 11 interactive elements verified locally (`phase10-showcase.spec.ts`); `sitemap.xml`/canonical URLs use placeholder origin `example.invalid` until custom domain is chosen; live Vercel deployment & Lighthouse CI score pending.
 - **GitHub remote:** Local git repo only; no remote URL published yet.
 - **jsdom canvas warning in Vitest:** Pre-existing `HTMLCanvasElement.prototype.getContext` jsdom notice in `core.test.ts` (all assertions pass).

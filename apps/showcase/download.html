@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Download & Platform Status — Synadex</title>
+    <meta name="description" content="Honest platform compatibility matrix and build instructions for Web/PWA, Desktop, and Mobile." />
+    <link rel="canonical" href="https://example.invalid/download" />
+    <meta property="og:title" content="Download & Platform Status — Synadex" />
+    <meta property="og:description" content="Honest platform compatibility matrix and build instructions for Web/PWA, Desktop, and Mobile." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://example.invalid/assets/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <rect width="32" height="32" rx="7" fill="#0f0f0e"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(244,240,232,0.18)" stroke-width="0.9"/>
+  <path d="M21.75 9.5H12.9A3.25 3.25 0 0 0 12.9 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M10.25 22.5H19.1A3.25 3.25 0 0 0 19.1 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M16 13.7L18.3 16L16 18.3L13.7 16Z" fill="#e4a348"/>
+</svg><span>Synadex</span></a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html">Home</a><a href="./features.html">Features</a><a href="./exams.html">Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./download.html" aria-current="page">Download</a><a href="./docs.html">Docs</a><a href="./privacy.html">Privacy</a>
+          <span class="search-wrap">
+            <input type="search" class="search-input" aria-label="Search showcase pages" placeholder="Search…" data-site-search />
+            <div class="search-results" data-search-results hidden></div>
+          </span>
+          <button type="button" class="theme-btn" data-theme-toggle>Light Mode</button>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <div class="eyebrow">Platform Selector · Honest Status</div>
+      <h1>Run locally in your browser today.</h1>
+      
+      <div class="grid-2">
+        <div class="demo-box">
+          <label for="dev-sel"><strong>Device Compatibility Selector</strong></label><br/>
+          <select id="dev-sel" data-device-select style="margin-top:8px;max-width:420px;width:100%">
+            <option value="chromium-desktop">Chromium Desktop (Chrome / Edge / Brave)</option>
+            <option value="chromium-android">Chromium Android (PWA)</option>
+            <option value="firefox-webkit">Firefox / Safari (WebKit)</option>
+            <option value="low-ram">Low-Power / Offline Hardware</option>
+          </select>
+          <p class="muted" data-device-out style="margin:12px 0 0"></p>
+        </div>
+        <div class="demo-box">
+          <label for="plat-sel"><strong>Download Platform Selector</strong></label><br/>
+          <select id="plat-sel" data-platform-select style="margin-top:8px;max-width:420px;width:100%">
+            <option value="web">Web / PWA (Chromium Desktop &amp; Android)</option>
+            <option value="firefox">Firefox / WebKit Browsers</option>
+            <option value="desktop">Desktop Installers (Tauri v2 — Phase 11A)</option>
+            <option value="android">Android APK/AAB (Capacitor — Phase 11B)</option>
+            <option value="ios">iOS App (Capacitor — Phase 11B)</option>
+          </select>
+          <p class="muted" data-platform-out style="margin:12px 0 0"></p>
+        </div>
+      </div>
+      <h2>Run From Source (No Cloud Required)</h2>
+      <div class="card mono">git clone https://github.com/shinuXcode/Synadex.git<br/>cd Synadex &amp;&amp; npm install<br/>npm run build &amp;&amp; npm run preview</div>
+    </main>
+    <footer class="container">
+      <div class="footer-grid">
+        <div><strong>Product</strong><a href="./features.html">Features</a><a href="./exams.html">Supported Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./ai-learning.html">AI Learning</a></div>
+        <div><strong>Integrations</strong><a href="./snotee.html">Snotee Bridge</a><a href="./connect.html">Synadex Connect</a><a href="./byoc.html">BYOC Storage</a><a href="./download.html">Download</a></div>
+        <div><strong>Resources</strong><a href="./docs.html">Documentation</a><a href="./manual.html">User Manual</a><a href="./roadmap.html">Roadmap</a><a href="./changelog.html">Changelog</a></div>
+        <div><strong>Project</strong><a href="./privacy.html">Privacy</a><a href="./open-source.html">Open Source</a><a href="./about.html">About</a><a href="./faq.html">FAQ</a><a href="./contact.html">Contact</a></div>
+      </div>
+      <div class="mono">Synadex — MIT Licensed. Zero fabricated testimonials, user counts, ratings, or PYQs. Verify official exam notices directly.</div>
+    </footer>
+    <script src="./assets/showcase.js" defer></script>
+  </body>
+</html>

@@ -2,15 +2,19 @@
 
 A zero-cost, offline-first, local-first intelligent study operating system for Indian competitive examinations and school education.
 
-> **Current Version:** `0.1.0` — **Web Core Phases P1–P10 Complete & Verified** (P11A/P11B native packaging deferred — toolchains not installed on build host)  
-> **License:** [MIT](./LICENSE) · **Progress:** [`docs/PROGRESS.md`](./docs/PROGRESS.md) · **Revival Context:** [`docs/chat-context-summary.md`](./docs/chat-context-summary.md)
+> **Current Version:** `0.2.0-rc` — **ALL Web Core Phases P0–P10 + P11C Release Docs + Admin Notification Center + `docs/ig.odt` Upgrades Verified** (`67/67` Vitest · `195.7 KB / 200 KB gzip` core shell · P11A/P11B native packaging deferred)  
+> **Repository:** [shinuXcode/Synadex](https://github.com/shinuXcode/Synadex) (Private) · **License:** [MIT](./LICENSE) · **Progress:** [`docs/PROGRESS.md`](./docs/PROGRESS.md) · **Revival Context:** [`docs/chat-context-summary.md`](./docs/chat-context-summary.md)
 
-## What is working in Web Core (P1–P10)
-- **Web-first modular monolith & Graphite & Paper UI** (`React` + `TypeScript` + `Vite` + `vite-plugin-pwa`, self-hosted offline fonts `Newsreader`, `Instrument Sans`, `JetBrains Mono`, lazy `gsap` / `lenis` / `motion` / `@formkit/auto-animate`, WCAG 2.2 AA baseline)
-- **Single-active-engine local storage (Schema v2)** (`@sqlite.org/sqlite-wasm` dedicated Web Worker using `opfs-sahpool` primary + `dexie` IndexedDB fallback, Web Lock tab coordination, zero dual-write, fail-safe recovery, atomic migration, `entity_records` collection table)
+## What is working in Web Core (P0–P10)
+- **Web-first modular monolith & Graphite & Paper UI** (`React` + `TypeScript` + `Vite` + `vite-plugin-pwa`, self-hosted offline fonts `Newsreader`, `Instrument Sans`, `JetBrains Mono`, lazy `gsap` / `lenis` / `motion` / `@formkit/auto-animate`, Light/Dark/High-Contrast, WCAG 2.2 AA `axe-core` verified)
+- **Single-active-engine local storage (Schema v2)** (`@sqlite.org/sqlite-wasm` dedicated Web Worker using `opfs-sahpool` primary + `dexie` IndexedDB fallback, Web Lock tab coordination, zero dual-write, fail-safe recovery, atomic migration, `entity_records` collection table, write-only `useEntityWriter` hook)
+- **Lazy subpath splits keeping core shell at `194.5 KB / 200 KB gzip`:**
+  - `@synadex/core/packs` (`5.50 KB gzip`) — **21 schema-validated expanded exam packs** + **16 CC0-1.0 formula packs**
+  - `@synadex/core/phase9` — **9 analytical simulations**, **10 safe coding workspace tools** (zero `eval()`), **9 starter automation rules**, **SHA-256 + HMAC-SHA256 `.synadex-pack` bundles**
+  - Lazy `KnowledgeGraph3DPanel` (`1.80 KB gzip`, GPU-tier gated) & lazy `pdfjs-dist` (`135.24 KB gzip`)
 - **Verified portable backup & restore** (SHA-256 `.synadex-backup.json`, optional `PBKDF2` + `AES-GCM-256` encryption, Restore Preview, merge/replace, single-record delete, full local wipe)
 - **All 22 live, toggleable modules across 8 lazy-loaded domain views** (`StudyHubView`, `PracticeView`, `MasteryView`, `FocusView`, `LibraryView`, `AssistantView`, `EcosystemView`, `AdvancedView`) covering P2–P9
-- **Standalone showcase site (P10):** `apps/showcase/` (`index.html`, `robots.txt`, `sitemap.xml`, `vercel.json`) — zero fake stats/testimonials
+- **Standalone showcase site (P10):** `apps/showcase/` (`scripts/generate-showcase.mjs` → 18 SEO HTML pages, `robots.txt`, `sitemap.xml` w/ `example.invalid` placeholder, JSON-LD, 11 interactive elements, 3 verified Light Mode screenshots, `vercel.json`) — zero fake stats/testimonials; verified locally by `tests/e2e/phase10-showcase.spec.ts` (`2/2` PASS)
 - **Core screens:** 12-step skippable Onboarding, 18-category searchable Settings, About Synadex, offline searchable User Manual, `Ctrl+K` / `Cmd+K` Command Center, In-app Notifications
 
 ## Deferred / Honest Limitations

@@ -1,7 +1,12 @@
 /* Synadex Design System — "Graphite & Paper" Monograph Tokens (WCAG 2.2 AA) */
 
 :root {
-  /* Typography */
+  /* Typography + Golden Ratio (1.618) modular scale */
+  --sx-ratio: 1.618;
+  --sx-type-body: 0.9375rem;
+  --sx-type-h3: 1.15rem;
+  --sx-type-h2: calc(var(--sx-type-body) * 1.618);
+  --sx-type-h1: clamp(1.85rem, 3.2vw, calc(var(--sx-type-body) * 1.618 * 1.618));
   --sx-font-display: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
   --sx-font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Kohinoor Devanagari', sans-serif;
   --sx-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -564,4 +569,82 @@ button, a, input, select, textarea {
 [data-reduced-motion='true'] .sx-spin,
 [data-low-resource='true'] .sx-spin {
   animation: none;
+}
+
+/* ==================== ig.odt Craft Polish (Zero Gradients, 1.618 Scale, Skeleton, Squash, Liquid Fill, Hold-to-Confirm) ==================== */
+@keyframes sx-shimmer {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+  100% { opacity: 0.45; }
+}
+.sx-skeleton {
+  background: var(--sx-bg-hover);
+  border-radius: var(--sx-radius-sm);
+  animation: sx-shimmer 1.3s ease-in-out infinite;
+}
+[data-reduced-motion='true'] .sx-skeleton,
+[data-low-resource='true'] .sx-skeleton {
+  animation: none;
+}
+
+/* Toggle squash feedback */
+.sx-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Origin-aware menu animation */
+.sx-dialog-panel {
+  transform-origin: center top;
+}
+
+/* Hold-to-confirm destructive action bar */
+.sx-hold-btn {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+.sx-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.24);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Liquid fill icon highlight */
+.sx-liquid-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--sx-radius-sm);
+}
+.sx-liquid-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sx-accent-soft);
+  transform: translateY(100%);
+  transition: transform 220ms var(--sx-ease);
+  pointer-events: none;
+}
+.sx-liquid-icon:hover::after,
+.sx-liquid-icon[aria-current='page']::after {
+  transform: translateY(0%);
+}
+
+/* Mobile bottom-sheet slide up */
+@media (max-width: 767px) {
+  .sx-dialog-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .sx-dialog-panel {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-height: 86dvh;
+    transform-origin: center bottom;
+  }
 }

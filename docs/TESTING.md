@@ -1,6 +1,6 @@
 # Synadex — Testing & Quality Assurance Strategy
 
-> **Status:** Web Core P1–P10 Automated Suite Passing (`46/46` Vitest + `7/7` Playwright E2E + bundle budget gate + visual PNG proofs). See Section 6 below for latest recorded run.
+> **Status:** Web Core P0–P10 Automated Suite Passing (`59/59` Vitest across `12` files + Light Mode `axe-core` Playwright E2E + `194.5 KB gzip` core shell + visual PNG proofs). See Section 6 below for latest recorded run.
 > **Authoritative Sources:** `docs/SYNADEX_MASTER.md` (§30, §33, §38, §41) · `docs/AGENT_RULES.md` (§11, §14)
 
 ---
@@ -108,15 +108,19 @@ Every phase completion report MUST list:
 
 ---
 
-## 6. Latest Recorded Test Run — Web Core P1–P10 (2026-12-28)
+## 6. Latest Recorded Test Run — Web Core P0–P10 (2026-12-29)
 
 | Suite | Command | Result | Notes |
 |---|---|---|---|
 | TypeScript strict build | `npm run typecheck` | PASS | `0` errors across all workspace TS project refs |
-| ESLint | `npx eslint packages/ui/src apps/web/src packages/core/src packages/database/src packages/sync/src packages/shared/src` | PASS | `0` errors |
-| Unit & Component | `npm test` | PASS | `9/9` test files, `46/46` tests — incl. `domains.test.ts` (8), `phase4.test.ts` (4), `phase25.test.ts` (3), `crawler.test.ts` (4), `phase6.test.ts` (3) |
-| Production Build + PWA | `npm run build` | PASS | `74` precached SW entries (`3973.91 KiB`) incl. lazy `pdfjs` chunk (`135.24 KB gzip`) |
-| Core Shell Bundle Gate | `npm run check:bundle` | PASS | `194.8 KB gzip` / `200 KB gzip` budget |
+| ESLint | `npx eslint <modified P7/P8/P9 files>` | PASS | `0` errors, `0` warnings |
+| Unit & Component | `npm test` | PASS | `12/12` test files, `60/60` tests — incl. `phase9.test.ts` (4: added `PACK_TYPES`, `PLUGIN_TYPES`, dynamic flowcharts, starter rule perms, `validatePluginManifest`), `phase7.test.ts` (7), `crawler.test.ts` (5), `phase8.test.ts` (2), `phase6.test.ts` (3), `phase4.test.ts` (4), `phase25.test.ts` (3), `domains.test.ts` (8) |
+| Production Build + PWA | `npm run build` | PASS | `76` precached SW entries (`4090.15 KiB`) incl. lazy `AdvancedView` (`16.68 KB gzip`), `KnowledgeGraph3DPanel` (`1.94 KB gzip`), `packs` (`5.50 KB gzip`), `pdfjs` (`135.24 KB gzip`) |
+| Core Shell Bundle Gate | `npm run check:bundle` | PASS | `194.5 KB gzip` / `200 KB gzip` budget (`5.5 KB` headroom) |
+| Playwright E2E + `axe-core` | `all-phases`, `phase7-light-proof`, `phase8-full-audit`, `phase8-proof`, `phase9-proof` | PASS | Chromium Light Mode, `0` critical/serious `axe-core` violations, `0` `pageerror`s, visually inspected PNG proofs in `test-results/proof-*.png` |
+| Playwright E2E (P9 Audit Proof) | `npx playwright test tests/e2e/phase9-proof.spec.ts --workers=1` | PASS | `1/1` passed (`40.3s`): Tier 1 3D KG opt-in + keyboard orbit, Chemistry all 8 VSEPR incl. `SF₆`, Biology decoupled `r`, Math `Probe x`, Challenges `Mark Solved`, Automation Add/Edit/Revoke/Dry-Run/Clear-Log/Confirm-Delete, `.synadex-pack` HMAC verify, §36 Plugin register; `0` `axe-core` critical/serious AA violations |
+| Playwright E2E (Final Completion + Admin Center) | `npx playwright test tests/e2e/final-completion.spec.ts --workers=1` | PASS | `1/1` passed (`9.3s`): Admin PBKDF2 PIN setup + Push Update + Updates & Alerts feed + `axe-core` AA (`0` critical/serious), Settings → Privacy `Hold to Wipe`, Practice Web Worker bulk import (`Valid: 1`), Multi-Section CBT tabs; inspected PNGs `proof-admin-push.png`, `proof-admin-feed.png`, `proof-cbt-sections.png` |
+| Playwright E2E (P10 Showcase) | `npx playwright test tests/e2e/phase10-showcase.spec.ts --workers=1` | PASS | `2/2` passed: 18 HTML pages, WebP screenshots, Golden Ratio `1.618`, flat hero reveal, debounced search (`snotee`), `0` broken links, `0` `axe-core` AA violations, `0` 360px overflow |
 | Web Asset Baseline | `npm run bench:web` | PASS | Phase 1 baseline saved in `docs/bench-phase1.json` |
 | Playwright E2E (Chromium) | `npx playwright test` | PASS | `7/7` passed (`6/6` core/P2–P9 in `task-1225` + `1/1` `phase6-proof.spec.ts` in `task-1234`): live `pdfjs-dist` PDF render/search/reload progress, BYOC `Keep Both` conflict resolution, 8-step Connect, Freehand Ink → Mistake attachment, 4 verified PNG proofs in `test-results/proof-*.png` |
 

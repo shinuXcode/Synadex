@@ -4,72 +4,163 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Synadex — Local-First Study Operating System</title>
-    <meta name="description" content="Zero-cost, privacy-respecting, offline-first study operating system for Indian competitive exams and school learners. MIT Licensed." />
+    <meta name="description" content="Zero-cost, offline-first study operating system for Indian competitive exams and school learners. MIT Licensed, zero telemetry." />
+    <link rel="canonical" href="https://example.invalid/" />
     <meta property="og:title" content="Synadex — Local-First Study Operating System" />
-    <meta property="og:description" content="Offline-first exams, CBT mocks, FSRS revision, formulas, Focus Shield, notes, and optional consent-gated AI." />
+    <meta property="og:description" content="Zero-cost, offline-first study operating system for Indian competitive exams and school learners. MIT Licensed, zero telemetry." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://example.invalid/assets/og-card.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f0f0e" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <style>
-      :root { --bg: #0f0f0e; --surface: #161614; --ink: #f4f0e8; --muted: #b8b2a5; --rule: rgba(244,240,232,0.1); --accent: #e4a348; }
-      @media (prefers-color-scheme: light) { :root { --bg: #f6f3ec; --surface: #fdfcf9; --ink: #181612; --muted: #4d483f; --rule: rgba(24,22,18,0.12); --accent: #945200; } }
-      * { box-sizing: border-box; }
-      body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
-      main { max-width: 1080px; margin: 0 auto; padding: 56px 24px; }
-      header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 48px; }
-      h1 { font-family: Georgia, serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 18px; }
-      h2 { font-family: Georgia, serif; font-size: 1.6rem; font-weight: 500; margin: 48px 0 14px; }
-      .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-      .lead { font-size: 1.1rem; color: var(--muted); max-width: 58ch; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 24px; }
-      .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; }
-      .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; background: var(--accent); color: #11100d; font-weight: 600; text-decoration: none; font-size: 0.9rem; margin-top: 18px; }
-      footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
-      .mono { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); }
-    </style>
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Synadex","applicationCategory":"EducationalApplication","operatingSystem":"Web, PWA","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Zero-cost, offline-first study operating system for Indian competitive exams and school learners. MIT Licensed, zero telemetry."}</script>
   </head>
   <body>
-    <main>
-      <header>
-        <span style="display:inline-flex;align-items:center;gap:10px">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#0f0f0e"/>
-            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(244,240,232,0.18)" stroke-width="0.9"/>
-            <path d="M21.75 9.5H12.9A3.25 3.25 0 0 0 12.9 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
-            <path d="M10.25 22.5H19.1A3.25 3.25 0 0 0 19.1 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
-            <path d="M16 13.7L18.3 16L16 18.3L13.7 16Z" fill="#e4a348"/>
-          </svg>
-          <strong>Synadex</strong>
-        </span>
-        <span class="mono">MIT License · Local-First · Zero Telemetry</span>
-      </header>
-      <div class="eyebrow">Open-Source Study OS (Web Core)</div>
-      <h1>Built for serious exam preparation without subscriptions or cloud lock-in.</h1>
-      <p class="lead">
-        Synadex combines exam workspaces, schema-driven syllabi, CBT mock tests, FSRS spaced repetition,
-        dimensional formula checks, a 2D knowledge graph, Focus Shield, Markdown + freehand notes, and
-        optional consent-gated AI — stored locally inside SQLite WASM (OPFS) or IndexedDB.
-      </p>
-      <a class="btn" href="#domains">Explore All Domains</a>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html"><svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <rect width="32" height="32" rx="7" fill="#0f0f0e"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(244,240,232,0.18)" stroke-width="0.9"/>
+  <path d="M21.75 9.5H12.9A3.25 3.25 0 0 0 12.9 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M10.25 22.5H19.1A3.25 3.25 0 0 0 19.1 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+  <path d="M16 13.7L18.3 16L16 18.3L13.7 16Z" fill="#e4a348"/>
+</svg><span>Synadex</span></a>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./index.html" aria-current="page">Home</a><a href="./features.html">Features</a><a href="./exams.html">Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./download.html">Download</a><a href="./docs.html">Docs</a><a href="./privacy.html">Privacy</a>
+          <span class="search-wrap">
+            <input type="search" class="search-input" aria-label="Search showcase pages" placeholder="Search…" data-site-search />
+            <div class="search-results" data-search-results hidden></div>
+          </span>
+          <button type="button" class="theme-btn" data-theme-toggle>Light Mode</button>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="container">
+      <div class="eyebrow">Open-Source Study OS · <span style="white-space:nowrap">Web Core v0.2.0-rc</span></div>
+      <h1>Serious exam preparation without subscriptions or cloud lock-in.</h1>
+      
+      <section class="hero">
+        <div>
+          <p class="lead">
+            Synadex brings exam workspaces, 25 syllabus templates, crash-safe CBT mocks, FSRS revision,
+            dimensional formulas, Focus Shield, offline PDF + ink notes, 9 simulations, and consent-gated AI
+            into one local-first workspace powered by SQLite WASM (OPFS) or IndexedDB.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./download.html">Platform Status &amp; Run</a>
+            <a class="btn" href="./features.html">Explore All 22 Modules</a>
+          </div>
+          <p class="mono" style="margin-top:14px">MIT License · 194.5 KB gzip Core Shell · Zero Telemetry · Zero Fake Stats</p>
+        </div>
+        <div class="hero-3d-stage" data-hero-stage aria-label="Interactive 3D architectural layer preview">
+          <div class="hero-3d-stack" data-hero-stack>
+            <div class="stack-layer l1"><span>L1 · STORAGE</span><span class="mono">SQLite OPFS / Dexie</span></div>
+            <div class="stack-layer l2"><span>L2 · ENGINES</span><span class="mono">CBT · FSRS · KG</span></div>
+            <div class="stack-layer l3"><span style="display:flex;justify-content:space-between;align-items:center">L3 · WORKSPACE <span class="stack-dot"></span></span><span class="mono">Local · Offline · Ready</span></div>
+          </div>
+        </div>
+      </section>
 
-      <h2 id="domains">Core &amp; Advanced Web Domains</h2>
-      <div class="grid">
-        <div class="card"><strong>Study Hub (P2)</strong><p class="lead" style="font-size:0.9rem">Isolated workspaces, 4 verified starter exam structures (0 fake PYQs), 10-field exam builder, planner w/ approval-based rescheduling, goals &amp; habits.</p></div>
-        <div class="card"><strong>Practice &amp; CBT (P3)</strong><p class="lead" style="font-size:0.9rem">14 question types, KaTeX math, source attribution, bulk JSON/CSV/MD import, crash-safe CBT mock engine, 18 real-data metrics, mistake notebook.</p></div>
-        <div class="card"><strong>Mastery &amp; Graph (P4)</strong><p class="lead" style="font-size:0.9rem">ts-fsrs spaced repetition, unit converter &amp; dimensional checker, documented analytics with accessible tables, and Cytoscape 2D knowledge graph.</p></div>
-        <div class="card"><strong>Focus Shield (P5)</strong><p class="lead" style="font-size:0.9rem">10 focus modes, timestamp-accurate timer, PBKDF2 PIN lock, reflections, and honest browser OS-limit disclosures.</p></div>
-        <div class="card"><strong>Library &amp; Sync (P6)</strong><p class="lead" style="font-size:0.9rem">SHA-256 hash-checked notes, perfect-freehand ink canvas, optional Snotee bridge (no invented APIs), BYOC config, and ICS calendar import/export.</p></div>
-        <div class="card"><strong>Logic, Discovery &amp; Lab (P7–P9)</strong><p class="lead" style="font-size:0.9rem">10-step offline logic trainer, consent-gated AI drafts, resource staging queue, projectile physics sim, safe coding tracer, automation kill switch &amp; filter parser.</p></div>
+      <h2>Interactive Product Previews (Demo Data)</h2>
+      <div class="grid-2">
+        <div class="demo-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>Exam-Adaptive Dashboard Demo</strong>
+            <select aria-label="Preview exam" data-dash-exam>
+              <option value="jee-main">JEE Main</option>
+              <option value="neet-ug">NEET UG</option>
+              <option value="cbse-12">CBSE Class 12</option>
+              <option value="gate-cs">GATE CS</option>
+            </select>
+          </div>
+          <div data-dash-bars style="margin-top:12px"></div>
+          <p class="mono" style="margin:10px 0 0">Illustrative UI demo only — real app computes every value from local DB rows.</p>
+        </div>
+
+        <div class="demo-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>Focus Shield Timer Demo</strong>
+            <select aria-label="Demo focus duration" data-focus-mode>
+              <option value="1500">Pomodoro (25m)</option>
+              <option value="300">Short Break (5m)</option>
+              <option value="60">Quick Check (1m)</option>
+            </select>
+          </div>
+          <div data-focus-display style="font-family:ui-monospace,monospace;font-size:2.4rem;font-weight:700;margin:14px 0">25:00</div>
+          <div class="btn-row" style="margin-top:0">
+            <button type="button" class="btn btn-primary btn-sm" data-focus-toggle>Start Demo</button>
+            <button type="button" class="btn btn-sm" data-focus-reset>Reset</button>
+          </div>
+          <p class="mono" style="margin:10px 0 0">Web/PWA cannot block OS apps; native shields deferred to P11A/B.</p>
+        </div>
       </div>
 
-      <h2>Honest Platform Status</h2>
-      <p class="lead" style="font-size:0.95rem">
-        Web/PWA runs locally with zero account and zero fabricated user counts or testimonials. Native Desktop (Tauri v2) and Mobile (Capacitor) binary builds are documented for Phase 11A/11B and require Rust/Android toolchains.
-      </p>
+      <h2>Interactive Planner, Graph &amp; Architecture Demos</h2>
+      <div class="grid-2">
+        <div class="demo-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>Study Planner &amp; Safe Reschedule Demo</strong>
+            <span class="mono" data-planner-count>1/2 complete</span>
+          </div>
+          <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-planner-task/> Revise Electrostatics derivations (45m)</label>
+          <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-planner-task checked/> Review 12 due FSRS cards (15m)</label>
+          <div class="btn-row" style="margin-top:8px">
+            <button type="button" class="btn btn-sm" data-planner-reschedule>Preview Auto-Reschedule Diff</button>
+            <button type="button" class="btn btn-primary btn-sm" data-planner-apply hidden>Apply Preview</button>
+          </div>
+          <p class="mono" data-planner-note style="margin:10px 0 0">Click to preview approval-based rescheduling.</p>
+        </div>
 
-      <footer>
-        Synadex — MIT Licensed. Zero fabricated statistics, testimonials, or past-year questions. Always verify exam schedules against official authorities.
-      </footer>
+        <div class="demo-box">
+          <strong>Knowledge Graph Node Inspector</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button type="button" class="btn btn-sm" data-kg-node="Exam Root: adapts automatically to JEE, NEET, CBSE, GATE, UPSC, or custom exams.">Exam</button>
+            <button type="button" class="btn btn-sm" data-kg-node="Prerequisite Gap: highlights unresolved mistakes linked to upstream chapters.">Mistake Gap</button>
+            <button type="button" class="btn btn-sm" data-kg-node="FSRS Card: spaced-repetition deck linked directly to weak topics.">Flashcard</button>
+            <button type="button" class="btn btn-sm" data-kg-node="Formula Node: dimensional [M,L,T,I,Θ] checked equation.">Formula</button>
+          </div>
+          <p class="muted" data-kg-info style="margin:0">Select a node to inspect how Synadex links concepts without JEE lock-in.</p>
+        </div>
+      </div>
+
+      <div class="demo-box">
+        <strong>Interactive Architecture Diagram (Click a Layer)</strong>
+        <div role="group" aria-label="Architecture layers" style="display:grid;gap:8px;margin-top:12px">
+          <button type="button" class="arch-layer" aria-pressed="true" data-arch-layer="Lazy-loaded React 19 UI views (194.5 KB gzip core shell). All 22 modules toggleable.">1. Presentation Shell &amp; Design System (@synadex/ui)</button>
+          <button type="button" class="arch-layer" aria-pressed="false" data-arch-layer="Pure TypeScript + Zod engines: CBT grading, ts-fsrs, 17 metrics, 9 sims, 10 coding tools, 16 AI capabilities.">2. Modular Domain Engines (@synadex/core, /packs, /phase9)</button>
+          <button type="button" class="arch-layer" aria-pressed="false" data-arch-layer="Single active runtime engine: SQLite WASM OPFS worker (primary) OR Dexie IndexedDB (fallback). Never dual-write.">3. Local-First Persistence (@synadex/database + @synadex/sync)</button>
+        </div>
+        <p class="muted" data-arch-out style="margin:12px 0 0">Lazy-loaded React 19 UI views (194.5 KB gzip core shell). All 22 modules toggleable.</p>
+      </div>
+
+      <h2>Verified Product Screenshots (Light Mode)</h2>
+      <p class="muted">Real Playwright captures of the running Synadex Web Core — zero mockups, zero edited metrics.</p>
+      <div class="shot-grid">
+        <figure class="shot-card reveal">
+          <picture><source srcset="./assets/screenshots/sims-3d-kg.webp" type="image/webp"/><img src="./assets/screenshots/sims-3d-kg.png" alt="Synadex Advanced Lab showing Chemistry Bohr simulation and 8 VSEPR geometries in Light Mode" width="1280" height="800" loading="lazy"/></picture>
+          <figcaption><strong>Simulations &amp; 3D Knowledge Graph</strong>9 analytical models + zero-dependency GPU-gated 3D graph panel.</figcaption>
+        </figure>
+        <figure class="shot-card reveal">
+          <picture><source srcset="./assets/screenshots/coding-workspace.webp" type="image/webp"/><img src="./assets/screenshots/coding-workspace.png" alt="Synadex Coding Workspace running a step-by-step zero-eval dry run in Light Mode" width="1280" height="800" loading="lazy"/></picture>
+          <figcaption><strong>Safe Coding Workspace</strong>Step-by-step tracing, truth tables, dynamic flowcharts, Big-O, and challenges with zero <code>eval()</code>.</figcaption>
+        </figure>
+        <figure class="shot-card reveal">
+          <picture><source srcset="./assets/screenshots/signed-packs.webp" type="image/webp"/><img src="./assets/screenshots/signed-packs.png" alt="Synadex Packs and Plugins view verifying a signed .synadex-pack bundle with HMAC-SHA256" width="1280" height="800" loading="lazy"/></picture>
+          <figcaption><strong>Signed .synadex-pack Bundles</strong>Real DB exports, SHA-256 + optional HMAC-SHA256 checks, and §36 plugin registry.</figcaption>
+        </figure>
+      </div>
     </main>
+    <footer class="container">
+      <div class="footer-grid">
+        <div><strong>Product</strong><a href="./features.html">Features</a><a href="./exams.html">Supported Exams</a><a href="./focus-shield.html">Focus Shield</a><a href="./ai-learning.html">AI Learning</a></div>
+        <div><strong>Integrations</strong><a href="./snotee.html">Snotee Bridge</a><a href="./connect.html">Synadex Connect</a><a href="./byoc.html">BYOC Storage</a><a href="./download.html">Download</a></div>
+        <div><strong>Resources</strong><a href="./docs.html">Documentation</a><a href="./manual.html">User Manual</a><a href="./roadmap.html">Roadmap</a><a href="./changelog.html">Changelog</a></div>
+        <div><strong>Project</strong><a href="./privacy.html">Privacy</a><a href="./open-source.html">Open Source</a><a href="./about.html">About</a><a href="./faq.html">FAQ</a><a href="./contact.html">Contact</a></div>
+      </div>
+      <div class="mono">Synadex — MIT Licensed. Zero fabricated testimonials, user counts, ratings, or PYQs. Verify official exam notices directly.</div>
+    </footer>
+    <script src="./assets/showcase.js" defer></script>
   </body>
 </html>
