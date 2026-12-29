@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Synadex — Local-First Study Operating System</title>
+    <meta name="description" content="Zero-cost, privacy-respecting, offline-first study operating system for Indian competitive exams and school learners. MIT Licensed." />
+    <meta property="og:title" content="Synadex — Local-First Study Operating System" />
+    <meta property="og:description" content="Offline-first exams, CBT mocks, FSRS revision, formulas, Focus Shield, notes, and optional consent-gated AI." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      :root { --bg: #0f0f0e; --surface: #161614; --ink: #f4f0e8; --muted: #b8b2a5; --rule: rgba(244,240,232,0.1); --accent: #e4a348; }
+      @media (prefers-color-scheme: light) { :root { --bg: #f6f3ec; --surface: #fdfcf9; --ink: #181612; --muted: #4d483f; --rule: rgba(24,22,18,0.12); --accent: #945200; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+      main { max-width: 1080px; margin: 0 auto; padding: 56px 24px; }
+      header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 48px; }
+      h1 { font-family: Georgia, serif; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 18px; }
+      h2 { font-family: Georgia, serif; font-size: 1.6rem; font-weight: 500; margin: 48px 0 14px; }
+      .eyebrow { font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+      .lead { font-size: 1.1rem; color: var(--muted); max-width: 58ch; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 24px; }
+      .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; }
+      .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; background: var(--accent); color: #11100d; font-weight: 600; text-decoration: none; font-size: 0.9rem; margin-top: 18px; }
+      footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
+      .mono { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span style="display:inline-flex;align-items:center;gap:10px">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#0f0f0e"/>
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(244,240,232,0.18)" stroke-width="0.9"/>
+            <path d="M21.75 9.5H12.9A3.25 3.25 0 0 0 12.9 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+            <path d="M10.25 22.5H19.1A3.25 3.25 0 0 0 19.1 16" stroke="#f4f0e8" stroke-width="2.15" stroke-linecap="round"/>
+            <path d="M16 13.7L18.3 16L16 18.3L13.7 16Z" fill="#e4a348"/>
+          </svg>
+          <strong>Synadex</strong>
+        </span>
+        <span class="mono">MIT License · Local-First · Zero Telemetry</span>
+      </header>
+      <div class="eyebrow">Open-Source Study OS (Web Core)</div>
+      <h1>Built for serious exam preparation without subscriptions or cloud lock-in.</h1>
+      <p class="lead">
+        Synadex combines exam workspaces, schema-driven syllabi, CBT mock tests, FSRS spaced repetition,
+        dimensional formula checks, a 2D knowledge graph, Focus Shield, Markdown + freehand notes, and
+        optional consent-gated AI — stored locally inside SQLite WASM (OPFS) or IndexedDB.
+      </p>
+      <a class="btn" href="#domains">Explore All Domains</a>
+
+      <h2 id="domains">Core &amp; Advanced Web Domains</h2>
+      <div class="grid">
+        <div class="card"><strong>Study Hub (P2)</strong><p class="lead" style="font-size:0.9rem">Isolated workspaces, 4 verified starter exam structures (0 fake PYQs), 10-field exam builder, planner w/ approval-based rescheduling, goals &amp; habits.</p></div>
+        <div class="card"><strong>Practice &amp; CBT (P3)</strong><p class="lead" style="font-size:0.9rem">14 question types, KaTeX math, source attribution, bulk JSON/CSV/MD import, crash-safe CBT mock engine, 18 real-data metrics, mistake notebook.</p></div>
+        <div class="card"><strong>Mastery &amp; Graph (P4)</strong><p class="lead" style="font-size:0.9rem">ts-fsrs spaced repetition, unit converter &amp; dimensional checker, documented analytics with accessible tables, and Cytoscape 2D knowledge graph.</p></div>
+        <div class="card"><strong>Focus Shield (P5)</strong><p class="lead" style="font-size:0.9rem">10 focus modes, timestamp-accurate timer, PBKDF2 PIN lock, reflections, and honest browser OS-limit disclosures.</p></div>
+        <div class="card"><strong>Library &amp; Sync (P6)</strong><p class="lead" style="font-size:0.9rem">SHA-256 hash-checked notes, perfect-freehand ink canvas, optional Snotee bridge (no invented APIs), BYOC config, and ICS calendar import/export.</p></div>
+        <div class="card"><strong>Logic, Discovery &amp; Lab (P7–P9)</strong><p class="lead" style="font-size:0.9rem">10-step offline logic trainer, consent-gated AI drafts, resource staging queue, projectile physics sim, safe coding tracer, automation kill switch &amp; filter parser.</p></div>
+      </div>
+
+      <h2>Honest Platform Status</h2>
+      <p class="lead" style="font-size:0.95rem">
+        Web/PWA runs locally with zero account and zero fabricated user counts or testimonials. Native Desktop (Tauri v2) and Mobile (Capacitor) binary builds are documented for Phase 11A/11B and require Rust/Android toolchains.
+      </p>
+
+      <footer>
+        Synadex — MIT Licensed. Zero fabricated statistics, testimonials, or past-year questions. Always verify exam schedules against official authorities.
+      </footer>
+    </main>
+  </body>
+</html>

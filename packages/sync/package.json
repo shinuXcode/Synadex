@@ -1,0 +1,16 @@
+{
+  "name": "@synadex/sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@synadex/database": "0.1.0",
+    "@synadex/shared": "0.1.0",
+    "zod": "^3.24.2"
+  }
+}

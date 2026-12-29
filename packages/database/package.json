@@ -1,0 +1,16 @@
+{
+  "name": "@synadex/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.49.1-build1",
+    "@synadex/shared": "0.1.0",
+    "dexie": "^4.0.11"
+  }
+}

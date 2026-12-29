@@ -1,0 +1,69 @@
+{
+  "phase": "Phase 1",
+  "measuredAt": "2026-12-27T19:12:28.391Z",
+  "nodeVersion": "v24.24.0",
+  "totalRawBytes": 1786472,
+  "totalGzipBytes": 671155,
+  "chunks": [
+    {
+      "file": "AboutView-DihW6Q9v.js",
+      "rawBytes": 7047,
+      "gzipBytes": 2453
+    },
+    {
+      "file": "ManualView-CgaSeGxq.js",
+      "rawBytes": 2452,
+      "gzipBytes": 1164
+    },
+    {
+      "file": "SettingsView-DROF09DH.js",
+      "rawBytes": 18783,
+      "gzipBytes": 5970
+    },
+    {
+      "file": "dexie-D7_LTFhM.js",
+      "rawBytes": 99642,
+      "gzipBytes": 32597
+    },
+    {
+      "file": "icons-B8MZ_1Iz.js",
+      "rawBytes": 12217,
+      "gzipBytes": 2833
+    },
+    {
+      "file": "index-CfbY-PSN.js",
+      "rawBytes": 153771,
+      "gzipBytes": 40901
+    },
+    {
+      "file": "index-Cvn_Gsjk.css",
+      "rawBytes": 10426,
+      "gzipBytes": 3258
+    },
+    {
+      "file": "react-vendor-C83MwftR.js",
+      "rawBytes": 223305,
+      "gzipBytes": 69267
+    },
+    {
+      "file": "sqlite-wasm-DXmDoQKr.js",
+      "rawBytes": 198882,
+      "gzipBytes": 58802
+    },
+    {
+      "file": "sqlite3-WT1HU0S9.wasm",
+      "rawBytes": 854524,
+      "gzipBytes": 392429
+    },
+    {
+      "file": "sqlite3-opfs-async-proxy-B_ImRJXp.js",
+      "rawBytes": 9422,
+      "gzipBytes": 3631
+    },
+    {
+      "file": "sqlite3-worker1-bundler-friendly-A9zvt6hX.js",
+      "rawBytes": 196001,
+      "gzipBytes": 57850
+    }
+  ]
+}
