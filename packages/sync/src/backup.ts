@@ -38,10 +38,9 @@ function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
-function toArrayBuffer(view: Uint8Array): ArrayBuffer {
-  const buf = new ArrayBuffer(view.byteLength);
-  new Uint8Array(buf).set(view);
-  return buf;
+function toBufferSource(view: Uint8Array): BufferSource {
+  // Avoid cross-realm new ArrayBuffer() copies under jsdom/Vitest (Node 18 subtle.digest rejects them).
+  return view as unknown as BufferSource;
 }
 
 export function canonicalizeJson(value: unknown): string {
@@ -59,7 +58,7 @@ export function canonicalizeJson(value: unknown): string {
 
 export async function sha256Hex(text: string): Promise<string> {
   const encoded = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest('SHA-256', toArrayBuffer(encoded));
+  const digest = await crypto.subtle.digest('SHA-256', toBufferSource(encoded));
   return bytesToHex(new Uint8Array(digest));
 }
 
@@ -80,7 +79,9 @@ export async function createBackupArchive(adapter: DatabaseAdapter): Promise<Bac
       module_states: validatedData.module_states.length,
       workspaces: validatedData.workspaces.length,
       notifications: validatedData.notifications.length,
-      entity_records: validatedData.entity_records?.length ?? 0
+      entity_records: validatedData.entity_records?.length ?? 0,
+      documents: validatedData.documents?.length ?? 0,
+      processing_jobs: validatedData.processing_jobs?.length ?? 0
     },
     sha256,
     data: validatedData
@@ -90,7 +91,7 @@ export async function createBackupArchive(adapter: DatabaseAdapter): Promise<Bac
 async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
   const baseKey = await crypto.subtle.importKey(
     'raw',
-    toArrayBuffer(new TextEncoder().encode(passphrase)),
+    toBufferSource(new TextEncoder().encode(passphrase)),
     'PBKDF2',
     false,
     ['deriveKey']
@@ -98,7 +99,7 @@ async function deriveAesKey(passphrase: string, salt: Uint8Array, iterations: nu
   return crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt: toArrayBuffer(salt),
+      salt: toBufferSource(salt),
       iterations,
       hash: 'SHA-256'
     },
@@ -121,9 +122,9 @@ export async function encryptBackupArchive(
   const key = await deriveAesKey(passphrase, salt, PBKDF2_ITERATIONS);
   const plaintext = new TextEncoder().encode(JSON.stringify(archive));
   const cipherBuf = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
+    { name: 'AES-GCM', iv: toBufferSource(iv) },
     key,
-    toArrayBuffer(plaintext)
+    toBufferSource(plaintext)
   );
   return {
     format: 'synadex-backup-encrypted',
@@ -149,9 +150,9 @@ export async function decryptBackupEnvelope(
   let plaintextBuf: ArrayBuffer;
   try {
     plaintextBuf = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: toArrayBuffer(iv) },
+      { name: 'AES-GCM', iv: toBufferSource(iv) },
       key,
-      toArrayBuffer(ciphertext)
+      toBufferSource(ciphertext)
     );
   } catch {
     throw new Error('Unable to decrypt backup. Check your passphrase or verify the file is intact.');
@@ -204,7 +205,9 @@ export function buildRestorePreview(
       module_states: currentSnapshot.module_states.length,
       workspaces: currentSnapshot.workspaces.length,
       notifications: currentSnapshot.notifications.length,
-      entity_records: currentSnapshot.entity_records?.length ?? 0
+      entity_records: currentSnapshot.entity_records?.length ?? 0,
+      documents: currentSnapshot.documents?.length ?? 0,
+      processing_jobs: currentSnapshot.processing_jobs?.length ?? 0
     },
     incomingCounts: archive.counts,
     hasSchemaMismatch: archive.schemaVersion !== currentSchemaVersion

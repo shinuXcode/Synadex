@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, FileText, Search, Upload, ZoomIn, ZoomOut } from 'lucide-react';
-import { sha256Hex } from '@synadex/sync';
+import { computeFullFileSha256 } from '@synadex/core/documents';
+import { openDefaultBlobStore } from '@synadex/database';
 import { Badge, Button, Card, Input, StateEmpty, StateError, StateSuccess } from '@synadex/ui';
 import { useEntityCollection } from '../hooks/useEntityCollection';
 import { useAppStore } from '../store';
@@ -12,7 +13,8 @@ interface PdfMetaRecord {
   currentPage: number;
   sizeBytes: number;
   lastOpenedAt: string;
-  dataUrl?: string; // persisted only for PDFs <= 1.5 MB so small files reopen offline
+  storedInBlob?: boolean;
+  dataUrl?: string; // legacy <= 1.5 MB inline fallback for pre-M1 entries
 }
 
 interface PdfPageProxyLike {
@@ -72,6 +74,7 @@ export function PdfReaderPanel() {
           currentPage: startPage,
           sizeBytes: bytes.byteLength,
           lastOpenedAt: new Date().toISOString(),
+          storedInBlob: true,
           dataUrl: persistDataUrl ?? existing?.dataUrl
         },
         hash
@@ -88,19 +91,25 @@ export function PdfReaderPanel() {
     if (!file) return;
     const buf = await file.arrayBuffer();
     const bytes = new Uint8Array(buf);
-    const hex = await sha256Hex(Array.from(bytes.slice(0, 65536)).join(',') + `:${bytes.byteLength}`);
-    let dataUrl: string | undefined;
-    if (bytes.byteLength <= 1_500_000) {
-      let binary = '';
-      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]!);
-      dataUrl = `data:application/pdf;base64,${btoa(binary)}`;
-    }
-    await openPdfBytes(bytes, file.name, hex, dataUrl);
+    const hex = await computeFullFileSha256(bytes);
+    const bs = await openDefaultBlobStore();
+    await bs.put(hex, bytes, file.type || 'application/pdf');
+    await openPdfBytes(bytes, file.name, hex);
   };
 
   const reopenSaved = async (rec: PdfMetaRecord) => {
+    try {
+      const bs = await openDefaultBlobStore();
+      const stored = await bs.get(rec.hash);
+      if (stored) {
+        await openPdfBytes(stored.bytes, rec.name, rec.hash, rec.dataUrl);
+        return;
+      }
+    } catch {
+      // Fall back to legacy inline dataUrl if present.
+    }
     if (!rec.dataUrl) {
-      notifyToast('File exceeds 1.5 MB inline cache — pick the local PDF again to restore your saved page.', 'error');
+      notifyToast('Stored binary not found — re-open the local PDF file to restore your saved page.', 'error');
       return;
     }
     const base64 = rec.dataUrl.split(',')[1] ?? '';
@@ -193,7 +202,7 @@ export function PdfReaderPanel() {
           <canvas ref={canvasRef} aria-label={`PDF page ${pageNum} of ${totalPages}`} style={{ maxWidth: '100%', height: 'auto', borderRadius: 4, border: '1px solid var(--sx-border-hairline)' }} />
         </Card>
       ) : (
-        <StateEmpty title="No PDF open" description="Choose any local PDF file above. Reading page progress persists offline in SQLite/IndexedDB (PDFs ≤ 1.5 MB also cache for 1-click reopen)." />
+        <StateEmpty title="No PDF open" description="Choose any local PDF file above. Original files are stored offline via content-addressed OPFS/IndexedDB with full-file SHA-256 deduplication and autosaved page progress." />
       )}
 
       {metaCol.items.length > 0 && (

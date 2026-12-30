@@ -5,9 +5,12 @@ import {
   nowMs,
   type AppSettingRecord,
   type DatabaseSnapshot,
+  type DocumentRecord,
   type EntityRecord,
   type ModuleStateRecord,
   type NotificationRecord,
+  type ProcessingJobRecord,
+  type ProcessingJobStatus,
   type StorageMetaRecord,
   type WorkspaceRecord
 } from '@synadex/shared';
@@ -21,6 +24,8 @@ class SynadexDexieDb extends Dexie {
   workspaces!: Table<WorkspaceRecord, string>;
   notifications!: Table<NotificationRecord, string>;
   entity_records!: Table<EntityRecord, [string, string]>;
+  documents!: Table<DocumentRecord, string>;
+  processing_jobs!: Table<ProcessingJobRecord, string>;
 
   constructor(name: string) {
     super(name);
@@ -38,6 +43,16 @@ class SynadexDexieDb extends Dexie {
       workspaces: 'id, kind, is_active, updated_at, deleted_at',
       notifications: 'id, category, created_at, dismissed, deleted_at',
       entity_records: '[collection+id], [collection+workspace_id], collection, updated_at, deleted_at'
+    });
+    this.version(3).stores({
+      storage_meta: 'key',
+      app_settings: 'id, &key, updated_at, deleted_at',
+      module_states: 'id, &module_id, updated_at, deleted_at',
+      workspaces: 'id, kind, is_active, updated_at, deleted_at',
+      notifications: 'id, category, created_at, dismissed, deleted_at',
+      entity_records: '[collection+id], [collection+workspace_id], collection, updated_at, deleted_at',
+      documents: 'id, sha256, workspace_id, [workspace_id+sha256], doc_kind, updated_at, deleted_at',
+      processing_jobs: 'id, document_id, status, updated_at, deleted_at'
     });
   }
 }
@@ -256,25 +271,109 @@ export class DexieAdapter implements DatabaseAdapter {
     });
   }
 
+  async listDocuments(workspaceId?: string): Promise<DocumentRecord[]> {
+    const rows = workspaceId
+      ? await this.db.documents.where('workspace_id').equals(workspaceId).toArray()
+      : await this.db.documents.toArray();
+    return rows
+      .filter((r) => r.deleted_at === null)
+      .sort((a, b) => b.updated_at - a.updated_at);
+  }
+
+  async getDocument(id: string): Promise<DocumentRecord | null> {
+    const row = await this.db.documents.get(id);
+    if (!row || row.deleted_at !== null) return null;
+    return row;
+  }
+
+  async findDocumentBySha256(sha256: string, workspaceId?: string): Promise<DocumentRecord | null> {
+    const rows = workspaceId
+      ? await this.db.documents.where('[workspace_id+sha256]').equals([workspaceId, sha256]).toArray()
+      : await this.db.documents.where('sha256').equals(sha256).toArray();
+    return rows.find((r) => r.deleted_at === null) ?? null;
+  }
+
+  async upsertDocument(
+    input: Omit<DocumentRecord, 'revision'> & { revision?: number }
+  ): Promise<DocumentRecord> {
+    const existing = await this.db.documents.get(input.id);
+    const record: DocumentRecord = {
+      ...input,
+      revision: input.revision ?? (existing ? existing.revision + 1 : 1)
+    };
+    await this.db.documents.put(record);
+    return record;
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    const existing = await this.db.documents.get(id);
+    if (!existing) return;
+    await this.db.documents.put({
+      ...existing,
+      deleted_at: nowMs(),
+      updated_at: nowMs(),
+      revision: existing.revision + 1
+    });
+  }
+
+  async listProcessingJobs(status?: ProcessingJobStatus): Promise<ProcessingJobRecord[]> {
+    const rows = status
+      ? await this.db.processing_jobs.where('status').equals(status).toArray()
+      : await this.db.processing_jobs.toArray();
+    return rows
+      .filter((r) => r.deleted_at === null)
+      .sort((a, b) => b.updated_at - a.updated_at);
+  }
+
+  async upsertProcessingJob(
+    input: Omit<ProcessingJobRecord, 'revision'> & { revision?: number }
+  ): Promise<ProcessingJobRecord> {
+    const existing = await this.db.processing_jobs.get(input.id);
+    const record: ProcessingJobRecord = {
+      ...input,
+      revision: input.revision ?? (existing ? existing.revision + 1 : 1)
+    };
+    await this.db.processing_jobs.put(record);
+    return record;
+  }
+
+  async deleteProcessingJob(id: string): Promise<void> {
+    const existing = await this.db.processing_jobs.get(id);
+    if (!existing) return;
+    await this.db.processing_jobs.put({
+      ...existing,
+      deleted_at: nowMs(),
+      updated_at: nowMs(),
+      revision: existing.revision + 1
+    });
+  }
+
   async exportSnapshot(): Promise<DatabaseSnapshot> {
-    const [app_settings, module_states, workspaces, notifications, entity_records] = await Promise.all([
-      this.db.app_settings.toArray(),
-      this.db.module_states.toArray(),
-      this.db.workspaces.toArray(),
-      this.db.notifications.toArray(),
-      this.db.entity_records.toArray()
-    ]);
+    const [app_settings, module_states, workspaces, notifications, entity_records, documents, processing_jobs] =
+      await Promise.all([
+        this.db.app_settings.toArray(),
+        this.db.module_states.toArray(),
+        this.db.workspaces.toArray(),
+        this.db.notifications.toArray(),
+        this.db.entity_records.toArray(),
+        this.db.documents.toArray(),
+        this.db.processing_jobs.toArray()
+      ]);
     return {
       app_settings: app_settings.filter((r) => r.deleted_at === null),
       module_states: module_states.filter((r) => r.deleted_at === null),
       workspaces: workspaces.filter((r) => r.deleted_at === null),
       notifications: notifications.filter((r) => r.deleted_at === null),
-      entity_records: entity_records.filter((r) => r.deleted_at === null)
+      entity_records: entity_records.filter((r) => r.deleted_at === null),
+      documents: documents.filter((r) => r.deleted_at === null),
+      processing_jobs: processing_jobs.filter((r) => r.deleted_at === null)
     };
   }
 
   async importSnapshot(snapshot: DatabaseSnapshot, mode: 'merge' | 'replace'): Promise<void> {
     const entities = snapshot.entity_records ?? [];
+    const docs = snapshot.documents ?? [];
+    const jobs = snapshot.processing_jobs ?? [];
     await this.db.transaction(
       'rw',
       [
@@ -282,7 +381,9 @@ export class DexieAdapter implements DatabaseAdapter {
         this.db.module_states,
         this.db.workspaces,
         this.db.notifications,
-        this.db.entity_records
+        this.db.entity_records,
+        this.db.documents,
+        this.db.processing_jobs
       ],
       async () => {
         if (mode === 'replace') {
@@ -291,7 +392,9 @@ export class DexieAdapter implements DatabaseAdapter {
             this.db.module_states.clear(),
             this.db.workspaces.clear(),
             this.db.notifications.clear(),
-            this.db.entity_records.clear()
+            this.db.entity_records.clear(),
+            this.db.documents.clear(),
+            this.db.processing_jobs.clear()
           ]);
         }
 
@@ -326,12 +429,26 @@ export class DexieAdapter implements DatabaseAdapter {
               await this.db.entity_records.put(row);
             }
           }
+          for (const row of docs) {
+            const existing = await this.db.documents.get(row.id);
+            if (!existing || row.updated_at >= existing.updated_at) {
+              await this.db.documents.put(row);
+            }
+          }
+          for (const row of jobs) {
+            const existing = await this.db.processing_jobs.get(row.id);
+            if (!existing || row.updated_at >= existing.updated_at) {
+              await this.db.processing_jobs.put(row);
+            }
+          }
         } else {
           await this.db.app_settings.bulkPut(snapshot.app_settings);
           await this.db.module_states.bulkPut(snapshot.module_states);
           await this.db.workspaces.bulkPut(snapshot.workspaces);
           await this.db.notifications.bulkPut(snapshot.notifications);
           if (entities.length > 0) await this.db.entity_records.bulkPut(entities);
+          if (docs.length > 0) await this.db.documents.bulkPut(docs);
+          if (jobs.length > 0) await this.db.processing_jobs.bulkPut(jobs);
         }
       }
     );
@@ -345,7 +462,9 @@ export class DexieAdapter implements DatabaseAdapter {
         this.db.module_states,
         this.db.workspaces,
         this.db.notifications,
-        this.db.entity_records
+        this.db.entity_records,
+        this.db.documents,
+        this.db.processing_jobs
       ],
       async () => {
         await Promise.all([
@@ -353,7 +472,9 @@ export class DexieAdapter implements DatabaseAdapter {
           this.db.module_states.clear(),
           this.db.workspaces.clear(),
           this.db.notifications.clear(),
-          this.db.entity_records.clear()
+          this.db.entity_records.clear(),
+          this.db.documents.clear(),
+          this.db.processing_jobs.clear()
         ]);
       }
     );
@@ -386,7 +507,9 @@ export class DexieAdapter implements DatabaseAdapter {
         module_states: snap.module_states.length,
         workspaces: snap.workspaces.length,
         notifications: snap.notifications.length,
-        entity_records: snap.entity_records?.length ?? 0
+        entity_records: snap.entity_records?.length ?? 0,
+        documents: snap.documents?.length ?? 0,
+        processing_jobs: snap.processing_jobs?.length ?? 0
       }
     };
   }

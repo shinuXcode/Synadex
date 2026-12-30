@@ -1,9 +1,9 @@
 # Synadex — Project Progress & Resumable Status Log (v1.0-rc Web Core)
 
-> **Last Updated:** 2026-12-30T00:25+05:30
-> **GitHub Remote:** `https://github.com/shinuXcode/Synadex` (Private · initial push `edd019e`; P9, P10, `ig.odt`, Admin Center & release docs are **local only — not pushed**)
-> **Active Status:** **ALL Web Core Phases P0–P10 + P11C Release Docs + Admin Notification Center + `docs/ig.odt` Upgrades Complete & Verified (`67/67` Vitest · `195.7 KB / 200 KB gzip` core shell)**
-> **Deferred / Toolchain Blocked:** **P11A (Tauri v2 desktop binaries) & P11B (Capacitor Android/iOS binaries) — `rustc`, `cargo`, `java`, `gradle`, `adb`, Xcode are NOT installed on this Linux host.**
+> **Last Updated:** 2026-12-30T15:26+05:30
+> **GitHub Remote:** `https://github.com/shinuXcode/Synadex` (Private · HEAD `2a87374`)
+> **Active Upgrade Track (`docs/upgrade_0.0.1-context_nd_progress.md`):** **v1.0 (`M0–M6`) Verified & Audited** (`19/19` Vitest **`97/97`**, `90` PWA entries `4337.64 KiB`, `198.4 / 200 KB gzip`, incl. M0 About/repo sync, M1 binary blob wipe, M5 mask boundary + Related Theory post-submit review, M6 Formula Sheet `.md` export + Recall Mark Revised; **Playwright E2E specs `m1`–`m6` written, blocked by host Node `v18.19.1` requiring Node `>=20`**). **Syncing v1.0 to GitHub, then starting M7 — Institution Planner Import (Phase 3 → v2.0).**
+> **Prior Web Core Status:** P0–P10 + P11C Release Docs + Admin Notification Center + `docs/ig.odt` Upgrades present (`P11A/P11B` native packaging deferred / out of scope).
 
 ---
 

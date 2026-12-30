@@ -1,9 +1,12 @@
 import type {
   AppSettingRecord,
   DatabaseSnapshot,
+  DocumentRecord,
   EntityRecord,
   ModuleStateRecord,
   NotificationRecord,
+  ProcessingJobRecord,
+  ProcessingJobStatus,
   StorageEngineId,
   StorageMetaRecord,
   WorkspaceRecord
@@ -20,6 +23,8 @@ export interface StorageEstimate {
     workspaces: number;
     notifications: number;
     entity_records: number;
+    documents: number;
+    processing_jobs: number;
   };
 }
 
@@ -50,6 +55,16 @@ export interface DatabaseAdapter {
   listEntities(collection: string, workspaceId?: string): Promise<EntityRecord[]>;
   upsertEntity(collection: string, id: string, dataJson: string, workspaceId?: string): Promise<EntityRecord>;
   deleteEntity(collection: string, id: string): Promise<void>;
+
+  listDocuments(workspaceId?: string): Promise<DocumentRecord[]>;
+  getDocument(id: string): Promise<DocumentRecord | null>;
+  findDocumentBySha256(sha256: string, workspaceId?: string): Promise<DocumentRecord | null>;
+  upsertDocument(doc: Omit<DocumentRecord, 'revision'> & { revision?: number }): Promise<DocumentRecord>;
+  deleteDocument(id: string): Promise<void>;
+
+  listProcessingJobs(status?: ProcessingJobStatus): Promise<ProcessingJobRecord[]>;
+  upsertProcessingJob(job: Omit<ProcessingJobRecord, 'revision'> & { revision?: number }): Promise<ProcessingJobRecord>;
+  deleteProcessingJob(id: string): Promise<void>;
 
   exportSnapshot(): Promise<DatabaseSnapshot>;
   importSnapshot(snapshot: DatabaseSnapshot, mode: 'merge' | 'replace'): Promise<void>;
@@ -95,5 +110,7 @@ export interface EngineMigrationResult {
     workspaces: number;
     notifications: number;
     entity_records: number;
+    documents: number;
+    processing_jobs: number;
   };
 }

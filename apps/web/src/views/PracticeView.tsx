@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -16,9 +16,15 @@ import {
   X
 } from 'lucide-react';
 import {
+  extractSourceMetaFromTags,
+  gradePracticeSubmission,
+  recordQuestionAttempt,
+  sanitizeQuestionForPractice,
+  type PracticeGradeStatus
+} from '@synadex/core/practice';
+import {
   computePostTestMetrics,
   extractOptionKey,
-  gradeQuestion,
   MARKING_PRESETS,
   MISTAKE_CATEGORIES,
   parseQuestionsBulk,
@@ -49,7 +55,16 @@ import { MathText } from '../components/MathText';
 import { useEntityCollection } from '../hooks/useEntityCollection';
 import { useAppStore } from '../store';
 
-type PracticeTab = 'bank' | 'cbt' | 'mistakes' | 'import';
+type PracticeTab = 'bank' | 'auto-bank' | 'cbt' | 'mistakes' | 'import';
+
+const AutoQuestionBankPanel = lazy(() =>
+  import('../components/AutoQuestionBankPanel').then((m) => ({ default: m.AutoQuestionBankPanel }))
+);
+const MaskedSourceCropPanel = lazy(() =>
+  import('../components/MaskedSourceCropPanel').then((m) => ({ default: m.MaskedSourceCropPanel }))
+);
+
+const QUICK_MATH_TOKENS = ['\\frac{}{}', '^{}', '\\sqrt{}', '\\pi ', '\\theta ', '\\alpha ', '\\int ', '\\pm '];
 
 const OPTION_TYPES: ReadonlySet<QuestionType> = new Set([
   'single-mcq',
@@ -99,10 +114,16 @@ interface ActiveCbtSession {
 interface ReviewItem {
   questionId: string;
   stem: string;
+  subject?: string;
+  chapter?: string;
+  lectureLabel?: string | null;
   userAnswer: string;
   correctAnswer: string;
   solution: string;
-  status: AttemptItem['status'];
+  source?: string;
+  sourceDocumentId?: string | null;
+  sourcePages?: number[];
+  status: PracticeGradeStatus;
   marks: number;
   timeSpentSeconds: number;
 }
@@ -277,6 +298,9 @@ export function PracticeView() {
   const [recoveredNotice, setRecoveredNotice] = useState(false);
   const [nowTick, setNowTick] = useState(Date.now());
   const [lastResult, setLastResult] = useState<SavedAttempt | null>(null);
+  const [showMaskedSource, setShowMaskedSource] = useState(false);
+  const [revealedSourceIds, setRevealedSourceIds] = useState<Record<string, boolean>>({});
+  const [relatedTheoryByQ, setRelatedTheoryByQ] = useState<Record<string, Array<{ id: string; title: string; content: string; formulas: string[]; lectureLabel: string; sourcePages: number[] }>>>({});
   const saveTimerRef = useRef<number | null>(null);
   const autoSubmittedRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -594,34 +618,62 @@ export function PracticeView() {
         preset && localSess.markingPresetId !== 'custom'
           ? { marksPositive: preset.positive, marksNegative: preset.negative, markingPartial: preset.partial }
           : undefined;
-      const graded = gradeQuestion(qRec, ans, override);
+      const graded = gradePracticeSubmission(qRec, ans, override);
       const tSpent = finalTimeMap[qId] ?? 0;
+      const srcMeta = extractSourceMetaFromTags(qRec.tags);
 
-      items.push({
-        questionId: qId,
-        subject: qRec.subject,
-        chapter: qRec.chapter,
-        topic: qRec.topic,
-        difficulty: qRec.difficulty,
-        answer: ans,
-        markedForReview: Boolean(localSess.marked[qId]),
-        timeSpentSeconds: tSpent,
-        expectedSeconds: qRec.expectedSeconds,
-        status: graded.status,
-        marks: graded.marks,
-        maxMarks: override?.marksPositive ?? qRec.marksPositive
-      });
+      // Persist per-question attempt history for retry & analytics
+      const adapter = useAppStore.getState().adapter;
+      const wsId = useAppStore.getState().activeWorkspaceId;
+      if (adapter) {
+        await recordQuestionAttempt(adapter, wsId, {
+          questionId: qId,
+          submittedAnswer: ans,
+          status: graded.status,
+          marks: graded.marks,
+          maxMarks: graded.maxMarks,
+          timeSpentSeconds: tSpent,
+          attemptedAt: new Date().toISOString(),
+          sessionTitle: localSess.title
+        });
+      }
+
+      // Questions awaiting answer verification are NEVER penalized or counted as incorrect!
+      if (graded.status !== 'awaiting-verification') {
+        items.push({
+          questionId: qId,
+          subject: qRec.subject,
+          chapter: qRec.chapter,
+          topic: qRec.topic,
+          difficulty: qRec.difficulty,
+          answer: ans,
+          markedForReview: Boolean(localSess.marked[qId]),
+          timeSpentSeconds: tSpent,
+          expectedSeconds: qRec.expectedSeconds,
+          status: graded.status,
+          marks: graded.marks,
+          maxMarks: graded.maxMarks
+        });
+      }
 
       reviews.push({
         questionId: qId,
         stem: qRec.stem,
+        subject: qRec.subject,
+        chapter: qRec.chapter,
+        lectureLabel: srcMeta.lectureLabel,
         userAnswer: ans || '—',
-        correctAnswer: qRec.correctAnswer,
+        correctAnswer: graded.status === 'awaiting-verification' ? 'Awaiting verification' : qRec.correctAnswer,
         solution: qRec.solution || qRec.explanation || '',
+        source: qRec.source,
+        sourceDocumentId: srcMeta.sourceDocumentId,
+        sourcePages: srcMeta.sourcePages,
         status: graded.status,
         marks: graded.marks,
         timeSpentSeconds: tSpent
       });
+
+      if (graded.status === 'awaiting-verification') continue;
 
       const existing = mistakes.items.find((m) => m.data.questionId === qId);
       if (graded.status === 'incorrect' || graded.status === 'partial') {
@@ -766,6 +818,7 @@ export function PracticeView() {
   }
 
   const currentQ = localSess ? validQuestionMap.get(localSess.questionIds[localSess.currentIndex] ?? '') : undefined;
+  const safeCurrentQ = currentQ ? sanitizeQuestionForPractice(currentQ) : undefined;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -801,11 +854,22 @@ export function PracticeView() {
         onChange={setTab}
         items={[
           { id: 'bank', label: 'Question Bank', count: questions.items.length },
+          { id: 'auto-bank', label: 'Auto Bank' },
           { id: 'cbt', label: localSess ? 'CBT (Active)' : 'CBT Mock' },
           { id: 'mistakes', label: 'Mistakes', count: unresolvedMistakeIds.length },
           { id: 'import', label: 'Bulk Import' }
         ]}
       />
+
+      {tab === 'auto-bank' && (
+        <Suspense fallback={<StateLoading label="Loading Intelligent Question Bank…" />}>
+          <AutoQuestionBankPanel
+            questions={questions.items.map((q) => q.data)}
+            onSynced={() => questions.refresh()}
+            onLaunchPractice={(ids, title) => void startMock(ids, title, 'custom')}
+          />
+        </Suspense>
+      )}
 
       {tab === 'bank' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -930,10 +994,10 @@ export function PracticeView() {
                         <Badge>{item.data.difficulty}</Badge>
                         <Badge tone={item.data.source.includes('Demo') ? 'warning' : 'success'}>{item.data.source}</Badge>
                       </div>
-                      <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}><MathText text={item.data.stem} /></div>
+                      <div style={{ fontSize: '0.94rem', lineHeight: 1.55 }}><MathText text={(item.data.tags ?? []).includes('auto-extracted') ? sanitizeQuestionForPractice(item.data).stem : item.data.stem} /></div>
                       {item.data.options.length > 0 && (
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 4, marginTop: 8, fontSize: '0.82rem', color: 'var(--sx-text-secondary)' }}>
-                          {item.data.options.map((opt, i) => <div key={i}><MathText text={opt} /></div>)}
+                          {((item.data.tags ?? []).includes('auto-extracted') ? sanitizeQuestionForPractice(item.data).options : item.data.options).map((opt, i) => <div key={i}><MathText text={opt} /></div>)}
                         </div>
                       )}
                       {item.data.userNotes && (
@@ -973,19 +1037,42 @@ export function PracticeView() {
             </div>
           )}
 
-          {localSess && currentQ ? (
+          {localSess && safeCurrentQ ? (
             <div className="sx-cbt-grid">
               <Card padding={20}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingBottom: 12, marginBottom: 16, borderBottom: '1px solid var(--sx-border-hairline)' }}>
                   <div>
                     <span className="sx-eyebrow">{localSess.title} · Autosaved · {localSess.mode}</span>
-                    <div style={{ fontWeight: 600 }}>Question {localSess.currentIndex + 1} of {localSess.questionIds.length} · <span className="sx-mono" style={{ fontSize: '0.78rem', color: 'var(--sx-text-muted)' }}>{currentQ.type}</span></div>
+                    <div style={{ fontWeight: 600 }}>Question {localSess.currentIndex + 1} of {localSess.questionIds.length} · <span className="sx-mono" style={{ fontSize: '0.78rem', color: 'var(--sx-text-muted)' }}>{safeCurrentQ.type}</span></div>
                   </div>
                   <div className="sx-mono sx-tabular" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '1.1rem', fontWeight: 600, color: remainingSec < 60 ? 'var(--sx-status-danger)' : 'var(--sx-accent-primary)' }}>
                     <Clock size={15} strokeWidth={1.75} />
                     {String(Math.floor(remainingSec / 60)).padStart(2, '0')}:{String(remainingSec % 60).padStart(2, '0')}
                   </div>
                 </div>
+
+                {/* Hidden-answer assurance & optional masked source page toggle (M5) */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+                  <Badge tone="success">Answer &amp; Solution Hidden Until Submit</Badge>
+                  {safeCurrentQ.answerUnavailable && (
+                    <Badge tone="warning">Answer Unavailable — Awaiting Verification (0 penalty)</Badge>
+                  )}
+                  {safeCurrentQ.sourceDocumentId && safeCurrentQ.sourcePages.length > 0 && (
+                    <Button size="sm" variant="ghost" onClick={() => setShowMaskedSource((v) => !v)}>
+                      {showMaskedSource ? 'Hide Source Page' : 'View Source Page (Answers Masked)'}
+                    </Button>
+                  )}
+                </div>
+
+                {showMaskedSource && safeCurrentQ.sourceDocumentId && safeCurrentQ.sourcePages[0] && (
+                  <Suspense fallback={<StateLoading label="Loading masked source page…" />}>
+                    <MaskedSourceCropPanel
+                      documentId={safeCurrentQ.sourceDocumentId}
+                      pageNumber={safeCurrentQ.sourcePages[0]}
+                      masked
+                    />
+                  </Suspense>
+                )}
 
                 {/* Multi-Section Navigation & Time Allocation Bar (REQ-090) */}
                 {(() => {
@@ -1002,7 +1089,7 @@ export function PracticeView() {
                   return (
                     <div role="group" aria-label="Exam sections" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
                       {Array.from(sections.entries()).map(([subj, info]) => {
-                        const isCur = currentQ.subject === subj;
+                        const isCur = safeCurrentQ.subject === subj;
                         const secLeft = Math.max(0, perSectionBudget - info.spentSec);
                         return (
                           <Button
@@ -1020,15 +1107,15 @@ export function PracticeView() {
                 })()}
 
                 <div style={{ fontSize: '1rem', lineHeight: 1.65, marginBottom: 14 }}>
-                  <MathText text={currentQ.stem} />
+                  <MathText text={safeCurrentQ.stem} />
                 </div>
 
-                {(currentQ.options.length > 0 || currentQ.type === 'true-false') && (
+                {(safeCurrentQ.options.length > 0 || safeCurrentQ.type === 'true-false') && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-                    {(currentQ.options.length > 0 ? currentQ.options : ['True', 'False']).map((opt, oi) => {
-                      const key = currentQ.type === 'true-false' ? opt : extractOptionKey(opt, oi);
-                      const cur = localSess.answers[currentQ.id] ?? '';
-                      const isSelected = currentQ.type === 'multi-msq'
+                    {(safeCurrentQ.options.length > 0 ? safeCurrentQ.options : ['True', 'False']).map((opt, oi) => {
+                      const key = safeCurrentQ.type === 'true-false' ? opt : extractOptionKey(opt, oi);
+                      const cur = localSess.answers[safeCurrentQ.id] ?? '';
+                      const isSelected = safeCurrentQ.type === 'multi-msq'
                         ? cur.split(',').filter(Boolean).includes(key)
                         : cur.toLowerCase() === key.toLowerCase();
                       return (
@@ -1040,13 +1127,13 @@ export function PracticeView() {
                           style={{ borderColor: isSelected ? 'var(--sx-accent-primary)' : 'var(--sx-border-hairline)' }}
                           onClick={() => {
                             let nextVal = key;
-                            if (currentQ.type === 'multi-msq') {
+                            if (safeCurrentQ.type === 'multi-msq') {
                               const set = new Set(cur.split(',').filter(Boolean));
                               if (set.has(key)) set.delete(key);
                               else set.add(key);
                               nextVal = Array.from(set).sort().join(',');
                             }
-                            persistSession({ ...localSess, answers: { ...localSess.answers, [currentQ.id]: nextVal } }, true);
+                            persistSession({ ...localSess, answers: { ...localSess.answers, [safeCurrentQ.id]: nextVal } }, true);
                           }}
                         >
                           <MathText text={opt} />
@@ -1057,31 +1144,46 @@ export function PracticeView() {
                   </div>
                 )}
 
-                {SUBJECTIVE_TYPES.has(currentQ.type) ? (
+                {SUBJECTIVE_TYPES.has(safeCurrentQ.type) ? (
                   <textarea
                     aria-label="Subjective answer"
                     rows={5}
                     placeholder="Write your structured answer (self-graded; zero auto negative penalty)…"
                     className="sx-input"
-                    value={localSess.answers[currentQ.id] ?? ''}
-                    onChange={(e) => persistSession({ ...localSess, answers: { ...localSess.answers, [currentQ.id]: e.target.value } })}
+                    value={localSess.answers[safeCurrentQ.id] ?? ''}
+                    onChange={(e) => persistSession({ ...localSess, answers: { ...localSess.answers, [safeCurrentQ.id]: e.target.value } })}
                     style={{ width: '100%', padding: 12, marginBottom: 14, resize: 'vertical' }}
                   />
-                ) : (currentQ.options.length === 0 && currentQ.type !== 'true-false') && (
-                  <Input
-                    aria-label="Your answer"
-                    placeholder={currentQ.type === 'match-matrix' ? 'e.g. A-2, B-1' : 'Enter numerical / text answer…'}
-                    value={localSess.answers[currentQ.id] ?? ''}
-                    onChange={(e) => persistSession({ ...localSess, answers: { ...localSess.answers, [currentQ.id]: e.target.value } })}
-                    style={{ maxWidth: 280, marginBottom: 14 }}
-                  />
+                ) : (safeCurrentQ.options.length === 0 && safeCurrentQ.type !== 'true-false') && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+                    <Input
+                      aria-label="Your answer"
+                      placeholder={safeCurrentQ.type === 'match-matrix' ? 'e.g. A-2, B-1' : 'Enter numerical / equation answer…'}
+                      value={localSess.answers[safeCurrentQ.id] ?? ''}
+                      onChange={(e) => persistSession({ ...localSess, answers: { ...localSess.answers, [safeCurrentQ.id]: e.target.value } })}
+                      style={{ maxWidth: 320 }}
+                    />
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {QUICK_MATH_TOKENS.map((tok) => (
+                        <Button
+                          key={tok}
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Insert math token ${tok.trim()}`}
+                          onClick={() => persistSession({ ...localSess, answers: { ...localSess.answers, [safeCurrentQ.id]: (localSess.answers[safeCurrentQ.id] ?? '') + tok } })}
+                        >
+                          {tok.trim()}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                 )}
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 12, borderTop: '1px solid var(--sx-border-hairline)' }}>
-                  <Button size="sm" onClick={() => persistSession({ ...localSess, marked: { ...localSess.marked, [currentQ.id]: !localSess.marked[currentQ.id] } }, true)}>
-                    <Flag size={14} strokeWidth={1.75} /> {localSess.marked[currentQ.id] ? 'Unmark Review' : 'Mark for Review'}
+                  <Button size="sm" onClick={() => persistSession({ ...localSess, marked: { ...localSess.marked, [safeCurrentQ.id]: !localSess.marked[safeCurrentQ.id] } }, true)}>
+                    <Flag size={14} strokeWidth={1.75} /> {localSess.marked[safeCurrentQ.id] ? 'Unmark Review' : 'Mark for Review'}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => { const a = { ...localSess.answers }; delete a[currentQ.id]; persistSession({ ...localSess, answers: a }, true); }}>
+                  <Button size="sm" variant="ghost" onClick={() => { const a = { ...localSess.answers }; delete a[safeCurrentQ.id]; persistSession({ ...localSess, answers: a }, true); }}>
                     <RotateCcw size={14} strokeWidth={1.75} /> Clear
                   </Button>
                   <Button size="sm" disabled={localSess.currentIndex === 0} onClick={() => jumpToQuestion(localSess.currentIndex - 1)}>Prev</Button>
@@ -1188,7 +1290,23 @@ export function PracticeView() {
 
               {lastResult.reviews && lastResult.reviews.length > 0 && (
                 <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--sx-border-hairline)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="sx-eyebrow">Question-by-Question Review</div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div className="sx-eyebrow">Question-by-Question Review</div>
+                    {lastResult.reviews.some((r) => r.status === 'incorrect' || r.status === 'partial' || r.status === 'unattempted') && (
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        onClick={() => {
+                          const retryIds = lastResult.reviews!
+                            .filter((r) => r.status === 'incorrect' || r.status === 'partial' || r.status === 'unattempted')
+                            .map((r) => r.questionId);
+                          void startMock(retryIds, `Retry: ${lastResult.title}`, 'custom');
+                        }}
+                      >
+                        <RotateCcw size={13} strokeWidth={1.75} /> Retry Wrong / Skipped
+                      </Button>
+                    )}
+                  </div>
                   {lastResult.reviews.map((rv, idx) => (
                     <div key={rv.questionId} style={{ padding: 12, borderRadius: 'var(--sx-radius-md)', border: '1px solid var(--sx-border-hairline)', background: 'var(--sx-bg-subtle)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
@@ -1196,12 +1314,103 @@ export function PracticeView() {
                           {rv.status === 'correct' ? <CheckCircle2 size={14} style={{ color: 'var(--sx-status-success)' }} /> : <AlertCircle size={14} style={{ color: rv.status === 'incorrect' ? 'var(--sx-status-danger)' : 'var(--sx-status-warning)' }} />}
                           Q{idx + 1} · {rv.status} ({rv.marks >= 0 ? `+${rv.marks}` : rv.marks})
                         </span>
-                        <span className="sx-mono sx-tabular" style={{ fontSize: '0.75rem', color: 'var(--sx-text-muted)' }}>
-                          You: {rv.userAnswer} · Key: {rv.correctAnswer} · {rv.timeSpentSeconds}s
-                        </span>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                          <span className="sx-mono sx-tabular" style={{ fontSize: '0.75rem', color: 'var(--sx-text-muted)' }}>
+                            You: {rv.userAnswer} · Key: {rv.correctAnswer} · {rv.timeSpentSeconds}s
+                          </span>
+                          <Button size="sm" variant="ghost" onClick={() => void startMock([rv.questionId], `Retry Q${idx + 1}`, 'custom')}>
+                            <RotateCcw size={12} /> Retry
+                          </Button>
+                        </div>
                       </div>
                       <div style={{ fontSize: '0.88rem', marginBottom: rv.solution ? 6 : 0 }}><MathText text={rv.stem} /></div>
-                      {rv.solution && <div style={{ fontSize: '0.8rem', color: 'var(--sx-text-secondary)' }}><MathText text={rv.solution} /></div>}
+                      {rv.solution && <div style={{ fontSize: '0.8rem', color: 'var(--sx-text-secondary)' }}><strong>Teacher Explanation:</strong> <MathText text={rv.solution} /></div>}
+                      {rv.source && (
+                        <div className="sx-mono" style={{ fontSize: '0.68rem', color: 'var(--sx-text-muted)', marginTop: 6 }}>
+                          Source: {rv.source}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                        {rv.sourceDocumentId && rv.sourcePages && rv.sourcePages[0] && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setRevealedSourceIds((prev) => ({ ...prev, [rv.questionId]: !prev[rv.questionId] }))}
+                          >
+                            {revealedSourceIds[rv.questionId] ? 'Hide Original Page' : `View Original Source (P${rv.sourcePages[0]})`}
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            if (relatedTheoryByQ[rv.questionId]) {
+                              setRelatedTheoryByQ((prev) => {
+                                const next = { ...prev };
+                                delete next[rv.questionId];
+                                return next;
+                              });
+                              return;
+                            }
+                            void (async () => {
+                              const adapter = useAppStore.getState().adapter;
+                              const wsId = useAppStore.getState().activeWorkspaceId;
+                              if (!adapter) return;
+                              const [{ EXTRACTED_THEORY_COLLECTION }, { findRelatedTheoryForQuestion }] = await Promise.all([
+                                import('@synadex/core/intelligence'),
+                                import('@synadex/core/theory')
+                              ]);
+                              const rows = await adapter.listEntities(EXTRACTED_THEORY_COLLECTION, wsId);
+                              const theoryItems = rows
+                                .map((r) => {
+                                  try {
+                                    return JSON.parse(r.data_json);
+                                  } catch {
+                                    return null;
+                                  }
+                                })
+                                .filter(Boolean);
+                              const hits = findRelatedTheoryForQuestion(
+                                { subject: rv.subject, chapter: rv.chapter, lectureLabel: rv.lectureLabel, stem: rv.stem },
+                                theoryItems
+                              );
+                              setRelatedTheoryByQ((prev) => ({ ...prev, [rv.questionId]: hits }));
+                            })();
+                          }}
+                        >
+                          {relatedTheoryByQ[rv.questionId] ? 'Hide Related Theory' : 'Related Theory'}
+                        </Button>
+                      </div>
+                      {rv.sourceDocumentId && rv.sourcePages && rv.sourcePages[0] && revealedSourceIds[rv.questionId] && (
+                        <div style={{ marginTop: 6 }}>
+                          <Suspense fallback={<StateLoading label="Loading source page…" />}>
+                            <MaskedSourceCropPanel
+                              documentId={rv.sourceDocumentId}
+                              pageNumber={rv.sourcePages[0]}
+                              masked={false}
+                            />
+                          </Suspense>
+                        </div>
+                      )}
+                      {relatedTheoryByQ[rv.questionId] && (
+                        <div style={{ marginTop: 8, padding: 10, borderRadius: 'var(--sx-radius-sm)', border: '1px dashed var(--sx-border-hairline)', fontSize: '0.78rem' }}>
+                          {relatedTheoryByQ[rv.questionId]!.length === 0 ? (
+                            <span style={{ color: 'var(--sx-text-muted)' }}>No linked lecture theory blocks found yet for this question.</span>
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                              {relatedTheoryByQ[rv.questionId]!.map((th) => (
+                                <div key={th.id}>
+                                  <strong>{th.title}</strong>{' '}
+                                  <span className="sx-mono" style={{ fontSize: '0.68rem', color: 'var(--sx-text-muted)' }}>
+                                    ({th.lectureLabel}{th.sourcePages.length ? ` · P${th.sourcePages.join(',')}` : ''})
+                                  </span>
+                                  <div style={{ color: 'var(--sx-text-secondary)' }}><MathText text={th.content} /></div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

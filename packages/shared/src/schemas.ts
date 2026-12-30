@@ -67,12 +67,56 @@ export const entityRecordSchema = syncMetaSchema.extend({
   data_json: z.string()
 });
 
+export const documentKindSchema = z.enum(['pdf', 'image', 'csv', 'json', 'text', 'markdown', 'ics', 'other']);
+export const documentStatusSchema = z.enum(['queued', 'processing', 'ready', 'duplicate', 'failed', 'cancelled']);
+export const blobBackendIdSchema = z.enum(['opfs', 'idb', 'memory']);
+
+export const documentRecordSchema = syncMetaSchema.extend({
+  workspace_id: z.string().min(1).max(100),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  filename: z.string().min(1).max(500),
+  mime_type: z.string().min(1).max(200),
+  doc_kind: documentKindSchema,
+  size_bytes: z.number().int().nonnegative(),
+  page_count: z.number().int().positive().nullable(),
+  current_page: z.number().int().positive(),
+  blob_backend: blobBackendIdSchema,
+  storage_key: z.string().min(1).max(200),
+  source_institution: z.string().max(200).nullable(),
+  subject: z.string().max(200).nullable(),
+  chapter: z.string().max(200).nullable(),
+  lecture_label: z.string().max(200).nullable(),
+  status: documentStatusSchema,
+  error_message: z.string().max(2000).nullable(),
+  last_opened_at: z.number().int().nonnegative().nullable()
+});
+
+export const processingJobTypeSchema = z.enum(['document-import', 'pdf-inspect', 'ocr', 'extract', 'planner-import']);
+export const processingJobStatusSchema = z.enum(['pending', 'running', 'paused', 'done', 'failed', 'cancelled']);
+
+export const processingJobRecordSchema = syncMetaSchema.extend({
+  workspace_id: z.string().min(1).max(100),
+  document_id: z.string().min(1).nullable(),
+  job_type: processingJobTypeSchema,
+  label: z.string().min(1).max(300),
+  status: processingJobStatusSchema,
+  progress_pct: z.number().int().min(0).max(100),
+  processed_units: z.number().int().nonnegative(),
+  total_units: z.number().int().nonnegative(),
+  checkpoint_json: z.string().nullable(),
+  error_message: z.string().max(2000).nullable(),
+  attempts: z.number().int().nonnegative(),
+  max_retries: z.number().int().nonnegative()
+});
+
 export const databaseSnapshotSchema = z.object({
   app_settings: z.array(appSettingRecordSchema),
   module_states: z.array(moduleStateRecordSchema),
   workspaces: z.array(workspaceRecordSchema),
   notifications: z.array(notificationRecordSchema),
-  entity_records: z.array(entityRecordSchema).optional()
+  entity_records: z.array(entityRecordSchema).optional(),
+  documents: z.array(documentRecordSchema).optional(),
+  processing_jobs: z.array(processingJobRecordSchema).optional()
 });
 
 export const backupArchiveSchema = z.object({
@@ -88,7 +132,9 @@ export const backupArchiveSchema = z.object({
     module_states: z.number().int().nonnegative(),
     workspaces: z.number().int().nonnegative(),
     notifications: z.number().int().nonnegative(),
-    entity_records: z.number().int().nonnegative().optional()
+    entity_records: z.number().int().nonnegative().optional(),
+    documents: z.number().int().nonnegative().optional(),
+    processing_jobs: z.number().int().nonnegative().optional()
   }),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   data: databaseSnapshotSchema

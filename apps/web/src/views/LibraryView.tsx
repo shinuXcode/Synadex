@@ -46,6 +46,10 @@ import { useEntityCollection } from '../hooks/useEntityCollection';
 import { useAppStore } from '../store';
 
 const PdfReaderPanel = lazy(() => import('../components/PdfReaderPanel').then((m) => ({ default: m.PdfReaderPanel })));
+const ClassNotesPanel = lazy(() => import('../components/ClassNotesPanel').then((m) => ({ default: m.ClassNotesPanel })));
+const OcrPanel = lazy(() => import('../components/OcrPanel').then((m) => ({ default: m.OcrPanel })));
+const DocumentIntelligencePanel = lazy(() => import('../components/DocumentIntelligencePanel').then((m) => ({ default: m.DocumentIntelligencePanel })));
+const TheoryLibraryPanel = lazy(() => import('../components/TheoryLibraryPanel').then((m) => ({ default: m.TheoryLibraryPanel })));
 
 interface NoteItem {
   title: string;
@@ -92,7 +96,7 @@ export function LibraryView() {
   const connectPrefs = useEntityCollection<SyncConfigRecord>('sync_config', false);
   const conflictsCol = useEntityCollection<SyncConflictRecord>('sync_conflicts', false);
 
-  const [tab, setTab] = useState<'notes' | 'pdf' | 'books' | 'canvas' | 'connect' | 'byoc' | 'ics'>('notes');
+  const [tab, setTab] = useState<'class-notes' | 'ocr' | 'intelligence' | 'theory' | 'notes' | 'pdf' | 'books' | 'canvas' | 'connect' | 'byoc' | 'ics'>('class-notes');
   const [nTitle, setNTitle] = useState('');
   const [nBody, setNBody] = useState('');
   const [nTags, setNTags] = useState('');
@@ -275,6 +279,10 @@ export function LibraryView() {
         active={tab}
         onChange={setTab}
         items={[
+          { id: 'class-notes', label: 'Class Notes' },
+          { id: 'ocr', label: 'OCR & Review' },
+          { id: 'intelligence', label: 'Intelligence' },
+          { id: 'theory', label: 'Theory Library' },
           { id: 'notes', label: 'Notes', count: notes.items.length },
           { id: 'pdf', label: 'PDF Reader' },
           { id: 'books', label: 'Books & Refs', count: libraryBooks.items.length },
@@ -284,6 +292,30 @@ export function LibraryView() {
           { id: 'ics', label: 'ICS Calendar' }
         ]}
       />
+
+      {tab === 'class-notes' && (
+        <Suspense fallback={<StateLoading label="Loading Class Notes & Import…" />}>
+          <ClassNotesPanel />
+        </Suspense>
+      )}
+
+      {tab === 'ocr' && (
+        <Suspense fallback={<StateLoading label="Loading Offline OCR & Review…" />}>
+          <OcrPanel />
+        </Suspense>
+      )}
+
+      {tab === 'intelligence' && (
+        <Suspense fallback={<StateLoading label="Loading Document Intelligence…" />}>
+          <DocumentIntelligencePanel />
+        </Suspense>
+      )}
+
+      {tab === 'theory' && (
+        <Suspense fallback={<StateLoading label="Loading Theory & Formula Library…" />}>
+          <TheoryLibraryPanel />
+        </Suspense>
+      )}
 
       {tab === 'notes' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

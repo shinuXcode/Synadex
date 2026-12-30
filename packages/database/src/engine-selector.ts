@@ -110,13 +110,19 @@ export async function migrateStorageEngine(
 
   const srcEnt = snapshot.entity_records?.length ?? 0;
   const dstEnt = verified.entity_records?.length ?? 0;
+  const srcDocs = snapshot.documents?.length ?? 0;
+  const dstDocs = verified.documents?.length ?? 0;
+  const srcJobs = snapshot.processing_jobs?.length ?? 0;
+  const dstJobs = verified.processing_jobs?.length ?? 0;
 
   const matches =
     verified.app_settings.length === snapshot.app_settings.length &&
     verified.module_states.length === snapshot.module_states.length &&
     verified.workspaces.length === snapshot.workspaces.length &&
     verified.notifications.length === snapshot.notifications.length &&
-    dstEnt === srcEnt;
+    dstEnt === srcEnt &&
+    dstDocs === srcDocs &&
+    dstJobs === srcJobs;
 
   if (!matches) {
     throw new Error('Engine migration verification failed: record counts did not match.');
@@ -131,7 +137,9 @@ export async function migrateStorageEngine(
       module_states: verified.module_states.length,
       workspaces: verified.workspaces.length,
       notifications: verified.notifications.length,
-      entity_records: dstEnt
+      entity_records: dstEnt,
+      documents: dstDocs,
+      processing_jobs: dstJobs
     }
   };
 }

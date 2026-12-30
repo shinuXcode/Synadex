@@ -4,9 +4,12 @@ import {
   nowMs,
   type AppSettingRecord,
   type DatabaseSnapshot,
+  type DocumentRecord,
   type EntityRecord,
   type ModuleStateRecord,
   type NotificationRecord,
+  type ProcessingJobRecord,
+  type ProcessingJobStatus,
   type StorageMetaRecord,
   type WorkspaceRecord
 } from '@synadex/shared';
@@ -95,6 +98,57 @@ function mapEntity(r: SqliteExecRow): EntityRecord {
     id: String(r.id),
     workspace_id: String(r.workspace_id),
     data_json: String(r.data_json),
+    created_at: Number(r.created_at),
+    updated_at: Number(r.updated_at),
+    deleted_at: r.deleted_at === null || r.deleted_at === undefined ? null : Number(r.deleted_at),
+    revision: Number(r.revision),
+    device_id: String(r.device_id)
+  };
+}
+
+function mapDocument(r: SqliteExecRow): DocumentRecord {
+  return {
+    id: String(r.id),
+    workspace_id: String(r.workspace_id),
+    sha256: String(r.sha256),
+    filename: String(r.filename),
+    mime_type: String(r.mime_type),
+    doc_kind: String(r.doc_kind) as DocumentRecord['doc_kind'],
+    size_bytes: Number(r.size_bytes),
+    page_count: r.page_count === null || r.page_count === undefined ? null : Number(r.page_count),
+    current_page: Number(r.current_page),
+    blob_backend: String(r.blob_backend) as DocumentRecord['blob_backend'],
+    storage_key: String(r.storage_key),
+    source_institution: r.source_institution === null || r.source_institution === undefined ? null : String(r.source_institution),
+    subject: r.subject === null || r.subject === undefined ? null : String(r.subject),
+    chapter: r.chapter === null || r.chapter === undefined ? null : String(r.chapter),
+    lecture_label: r.lecture_label === null || r.lecture_label === undefined ? null : String(r.lecture_label),
+    status: String(r.status) as DocumentRecord['status'],
+    error_message: r.error_message === null || r.error_message === undefined ? null : String(r.error_message),
+    last_opened_at: r.last_opened_at === null || r.last_opened_at === undefined ? null : Number(r.last_opened_at),
+    created_at: Number(r.created_at),
+    updated_at: Number(r.updated_at),
+    deleted_at: r.deleted_at === null || r.deleted_at === undefined ? null : Number(r.deleted_at),
+    revision: Number(r.revision),
+    device_id: String(r.device_id)
+  };
+}
+
+function mapProcessingJob(r: SqliteExecRow): ProcessingJobRecord {
+  return {
+    id: String(r.id),
+    workspace_id: String(r.workspace_id),
+    document_id: r.document_id === null || r.document_id === undefined ? null : String(r.document_id),
+    job_type: String(r.job_type) as ProcessingJobRecord['job_type'],
+    label: String(r.label),
+    status: String(r.status) as ProcessingJobRecord['status'],
+    progress_pct: Number(r.progress_pct),
+    processed_units: Number(r.processed_units),
+    total_units: Number(r.total_units),
+    checkpoint_json: r.checkpoint_json === null || r.checkpoint_json === undefined ? null : String(r.checkpoint_json),
+    error_message: r.error_message === null || r.error_message === undefined ? null : String(r.error_message),
+    attempts: Number(r.attempts),
+    max_retries: Number(r.max_retries),
     created_at: Number(r.created_at),
     updated_at: Number(r.updated_at),
     deleted_at: r.deleted_at === null || r.deleted_at === undefined ? null : Number(r.deleted_at),
@@ -527,25 +581,128 @@ export class SQLiteWasmAdapter implements DatabaseAdapter {
     );
   }
 
+  async listDocuments(workspaceId?: string): Promise<DocumentRecord[]> {
+    const rows = workspaceId
+      ? await this.client.queryAll(
+          'SELECT * FROM documents WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC',
+          [workspaceId]
+        )
+      : await this.client.queryAll('SELECT * FROM documents WHERE deleted_at IS NULL ORDER BY updated_at DESC');
+    return rows.map(mapDocument);
+  }
+
+  async getDocument(id: string): Promise<DocumentRecord | null> {
+    const r = await this.queryOne('SELECT * FROM documents WHERE id = ? AND deleted_at IS NULL', [id]);
+    return r ? mapDocument(r) : null;
+  }
+
+  async findDocumentBySha256(sha256: string, workspaceId?: string): Promise<DocumentRecord | null> {
+    const r = workspaceId
+      ? await this.queryOne(
+          'SELECT * FROM documents WHERE sha256 = ? AND workspace_id = ? AND deleted_at IS NULL LIMIT 1',
+          [sha256, workspaceId]
+        )
+      : await this.queryOne('SELECT * FROM documents WHERE sha256 = ? AND deleted_at IS NULL LIMIT 1', [sha256]);
+    return r ? mapDocument(r) : null;
+  }
+
+  async upsertDocument(
+    input: Omit<DocumentRecord, 'revision'> & { revision?: number }
+  ): Promise<DocumentRecord> {
+    const existingRow = await this.queryOne('SELECT revision FROM documents WHERE id = ?', [input.id]);
+    const revision = input.revision ?? (existingRow ? Number(existingRow.revision) + 1 : 1);
+    const next: DocumentRecord = { ...input, revision };
+    await this.client.exec(
+      `INSERT OR REPLACE INTO documents (
+        id, workspace_id, sha256, filename, mime_type, doc_kind, size_bytes, page_count, current_page,
+        blob_backend, storage_key, source_institution, subject, chapter, lecture_label, status,
+        error_message, last_opened_at, created_at, updated_at, deleted_at, revision, device_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        next.id, next.workspace_id, next.sha256, next.filename, next.mime_type, next.doc_kind,
+        next.size_bytes, next.page_count, next.current_page, next.blob_backend, next.storage_key,
+        next.source_institution, next.subject, next.chapter, next.lecture_label, next.status,
+        next.error_message, next.last_opened_at, next.created_at, next.updated_at, next.deleted_at,
+        next.revision, next.device_id
+      ]
+    );
+    return next;
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    const ts = nowMs();
+    await this.client.exec(
+      'UPDATE documents SET deleted_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?',
+      [ts, ts, id]
+    );
+  }
+
+  async listProcessingJobs(status?: ProcessingJobStatus): Promise<ProcessingJobRecord[]> {
+    const rows = status
+      ? await this.client.queryAll(
+          'SELECT * FROM processing_jobs WHERE status = ? AND deleted_at IS NULL ORDER BY updated_at DESC',
+          [status]
+        )
+      : await this.client.queryAll('SELECT * FROM processing_jobs WHERE deleted_at IS NULL ORDER BY updated_at DESC');
+    return rows.map(mapProcessingJob);
+  }
+
+  async upsertProcessingJob(
+    input: Omit<ProcessingJobRecord, 'revision'> & { revision?: number }
+  ): Promise<ProcessingJobRecord> {
+    const existingRow = await this.queryOne('SELECT revision FROM processing_jobs WHERE id = ?', [input.id]);
+    const revision = input.revision ?? (existingRow ? Number(existingRow.revision) + 1 : 1);
+    const next: ProcessingJobRecord = { ...input, revision };
+    await this.client.exec(
+      `INSERT OR REPLACE INTO processing_jobs (
+        id, workspace_id, document_id, job_type, label, status, progress_pct, processed_units,
+        total_units, checkpoint_json, error_message, attempts, max_retries,
+        created_at, updated_at, deleted_at, revision, device_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        next.id, next.workspace_id, next.document_id, next.job_type, next.label, next.status,
+        next.progress_pct, next.processed_units, next.total_units, next.checkpoint_json,
+        next.error_message, next.attempts, next.max_retries, next.created_at, next.updated_at,
+        next.deleted_at, next.revision, next.device_id
+      ]
+    );
+    return next;
+  }
+
+  async deleteProcessingJob(id: string): Promise<void> {
+    const ts = nowMs();
+    await this.client.exec(
+      'UPDATE processing_jobs SET deleted_at = ?, updated_at = ?, revision = revision + 1 WHERE id = ?',
+      [ts, ts, id]
+    );
+  }
+
   async exportSnapshot(): Promise<DatabaseSnapshot> {
-    const [app_settings, module_states, workspaces, notifications, entity_rows] = await Promise.all([
-      this.getAllSettings(),
-      this.getModuleStates(),
-      this.getWorkspaces(),
-      this.getNotifications(true),
-      this.client.queryAll('SELECT * FROM entity_records WHERE deleted_at IS NULL')
-    ]);
+    const [app_settings, module_states, workspaces, notifications, entity_rows, doc_rows, job_rows] =
+      await Promise.all([
+        this.getAllSettings(),
+        this.getModuleStates(),
+        this.getWorkspaces(),
+        this.getNotifications(true),
+        this.client.queryAll('SELECT * FROM entity_records WHERE deleted_at IS NULL'),
+        this.client.queryAll('SELECT * FROM documents WHERE deleted_at IS NULL'),
+        this.client.queryAll('SELECT * FROM processing_jobs WHERE deleted_at IS NULL')
+      ]);
     return {
       app_settings,
       module_states,
       workspaces,
       notifications,
-      entity_records: entity_rows.map(mapEntity)
+      entity_records: entity_rows.map(mapEntity),
+      documents: doc_rows.map(mapDocument),
+      processing_jobs: job_rows.map(mapProcessingJob)
     };
   }
 
   async importSnapshot(snapshot: DatabaseSnapshot, mode: 'merge' | 'replace'): Promise<void> {
     const entities = snapshot.entity_records ?? [];
+    const docs = snapshot.documents ?? [];
+    const jobs = snapshot.processing_jobs ?? [];
     const statements: Array<{ sql: string; bind?: unknown[] }> = [];
     if (mode === 'replace') {
       statements.push(
@@ -553,7 +710,9 @@ export class SQLiteWasmAdapter implements DatabaseAdapter {
         { sql: 'DELETE FROM module_states;' },
         { sql: 'DELETE FROM workspaces;' },
         { sql: 'DELETE FROM notifications;' },
-        { sql: 'DELETE FROM entity_records;' }
+        { sql: 'DELETE FROM entity_records;' },
+        { sql: 'DELETE FROM documents;' },
+        { sql: 'DELETE FROM processing_jobs;' }
       );
     }
 
@@ -627,6 +786,47 @@ export class SQLiteWasmAdapter implements DatabaseAdapter {
       });
     }
 
+    for (const row of docs) {
+      if (mode === 'merge') {
+        const existing = await this.queryOne('SELECT updated_at FROM documents WHERE id = ?', [row.id]);
+        if (existing && row.updated_at < Number(existing.updated_at)) continue;
+      }
+      statements.push({
+        sql: `INSERT OR REPLACE INTO documents (
+          id, workspace_id, sha256, filename, mime_type, doc_kind, size_bytes, page_count, current_page,
+          blob_backend, storage_key, source_institution, subject, chapter, lecture_label, status,
+          error_message, last_opened_at, created_at, updated_at, deleted_at, revision, device_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        bind: [
+          row.id, row.workspace_id, row.sha256, row.filename, row.mime_type, row.doc_kind,
+          row.size_bytes, row.page_count, row.current_page, row.blob_backend, row.storage_key,
+          row.source_institution, row.subject, row.chapter, row.lecture_label, row.status,
+          row.error_message, row.last_opened_at, row.created_at, row.updated_at, row.deleted_at,
+          row.revision, row.device_id
+        ]
+      });
+    }
+
+    for (const row of jobs) {
+      if (mode === 'merge') {
+        const existing = await this.queryOne('SELECT updated_at FROM processing_jobs WHERE id = ?', [row.id]);
+        if (existing && row.updated_at < Number(existing.updated_at)) continue;
+      }
+      statements.push({
+        sql: `INSERT OR REPLACE INTO processing_jobs (
+          id, workspace_id, document_id, job_type, label, status, progress_pct, processed_units,
+          total_units, checkpoint_json, error_message, attempts, max_retries,
+          created_at, updated_at, deleted_at, revision, device_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        bind: [
+          row.id, row.workspace_id, row.document_id, row.job_type, row.label, row.status,
+          row.progress_pct, row.processed_units, row.total_units, row.checkpoint_json,
+          row.error_message, row.attempts, row.max_retries, row.created_at, row.updated_at,
+          row.deleted_at, row.revision, row.device_id
+        ]
+      });
+    }
+
     await this.client.execBatch(statements, true);
   }
 
@@ -636,7 +836,9 @@ export class SQLiteWasmAdapter implements DatabaseAdapter {
       { sql: 'DELETE FROM module_states;' },
       { sql: 'DELETE FROM workspaces;' },
       { sql: 'DELETE FROM notifications;' },
-      { sql: 'DELETE FROM entity_records;' }
+      { sql: 'DELETE FROM entity_records;' },
+      { sql: 'DELETE FROM documents;' },
+      { sql: 'DELETE FROM processing_jobs;' }
     ]);
   }
 
@@ -667,7 +869,9 @@ export class SQLiteWasmAdapter implements DatabaseAdapter {
         module_states: snap.module_states.length,
         workspaces: snap.workspaces.length,
         notifications: snap.notifications.length,
-        entity_records: snap.entity_records?.length ?? 0
+        entity_records: snap.entity_records?.length ?? 0,
+        documents: snap.documents?.length ?? 0,
+        processing_jobs: snap.processing_jobs?.length ?? 0
       }
     };
   }

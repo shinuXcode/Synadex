@@ -10,7 +10,13 @@
     "./packs": "./src/packs.ts",
     "./phase9": "./src/phase9.ts",
     "./admin": "./src/adminNotifications.ts",
-    "./job-queue": "./src/jobQueue.ts"
+    "./job-queue": "./src/jobQueue.ts",
+    "./documents": "./src/documents.ts",
+    "./ocr": "./src/ocr.ts",
+    "./intelligence": "./src/intelligence.ts",
+    "./question-bank": "./src/questionBank.ts",
+    "./practice": "./src/practiceEngine.ts",
+    "./theory": "./src/theoryEngine.ts"
   },
   "dependencies": {
     "@synadex/database": "0.1.0",

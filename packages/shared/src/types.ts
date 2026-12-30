@@ -108,10 +108,54 @@ export interface EntityRecord extends SyncRecordMeta {
   data_json: string;
 }
 
+export type DocumentKind = 'pdf' | 'image' | 'csv' | 'json' | 'text' | 'markdown' | 'ics' | 'other';
+export type DocumentStatus = 'queued' | 'processing' | 'ready' | 'duplicate' | 'failed' | 'cancelled';
+export type BlobBackendId = 'opfs' | 'idb' | 'memory';
+
+export interface DocumentRecord extends SyncRecordMeta {
+  workspace_id: string;
+  sha256: string;
+  filename: string;
+  mime_type: string;
+  doc_kind: DocumentKind;
+  size_bytes: number;
+  page_count: number | null;
+  current_page: number;
+  blob_backend: BlobBackendId;
+  storage_key: string;
+  source_institution: string | null;
+  subject: string | null;
+  chapter: string | null;
+  lecture_label: string | null;
+  status: DocumentStatus;
+  error_message: string | null;
+  last_opened_at: number | null;
+}
+
+export type ProcessingJobType = 'document-import' | 'pdf-inspect' | 'ocr' | 'extract' | 'planner-import';
+export type ProcessingJobStatus = 'pending' | 'running' | 'paused' | 'done' | 'failed' | 'cancelled';
+
+export interface ProcessingJobRecord extends SyncRecordMeta {
+  workspace_id: string;
+  document_id: string | null;
+  job_type: ProcessingJobType;
+  label: string;
+  status: ProcessingJobStatus;
+  progress_pct: number;
+  processed_units: number;
+  total_units: number;
+  checkpoint_json: string | null;
+  error_message: string | null;
+  attempts: number;
+  max_retries: number;
+}
+
 export interface DatabaseSnapshot {
   app_settings: AppSettingRecord[];
   module_states: ModuleStateRecord[];
   workspaces: WorkspaceRecord[];
   notifications: NotificationRecord[];
   entity_records?: EntityRecord[];
+  documents?: DocumentRecord[];
+  processing_jobs?: ProcessingJobRecord[];
 }

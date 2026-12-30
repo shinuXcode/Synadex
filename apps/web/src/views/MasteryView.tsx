@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createEmptyCard, fsrs, Rating, type Card as FsrsCard, type Grade } from 'ts-fsrs';
 import { AlertTriangle, Download, Network, Plus, Printer, Trash2, Upload } from 'lucide-react';
 import {
@@ -29,6 +29,7 @@ import {
   Select,
   StateEmpty,
   StateError,
+  StateLoading,
   StateSuccess
 } from '@synadex/ui';
 import { AnalyticsChartRenderer } from '../components/AnalyticsCharts';
@@ -36,7 +37,9 @@ import { MathText } from '../components/MathText';
 import { useEntityCollection } from '../hooks/useEntityCollection';
 import { useAppStore } from '../store';
 
-type MasteryTab = 'fsrs' | 'formulas' | 'analytics' | 'graph';
+const TheoryLibraryPanel = lazy(() => import('../components/TheoryLibraryPanel').then((m) => ({ default: m.TheoryLibraryPanel })));
+
+type MasteryTab = 'fsrs' | 'theory' | 'formulas' | 'analytics' | 'graph';
 type CardKind = 'qa' | 'cloze' | 'formula' | 'image' | 'diagram' | 'handwritten' | 'audio';
 
 interface DeckCard {
@@ -394,6 +397,7 @@ export function MasteryView() {
           onChange={setTab}
           items={[
             { id: 'fsrs', label: 'FSRS Cards', count: dueCards.length },
+            { id: 'theory', label: 'Auto Theory & Sheets' },
             { id: 'formulas', label: 'Formulas & Units', count: allFormulas.length },
             { id: 'analytics', label: 'Analytics (11 Charts)' },
             { id: 'graph', label: '2D Knowledge Graph' }
@@ -509,6 +513,12 @@ export function MasteryView() {
             </div>
           )}
         </div>
+      )}
+
+      {tab === 'theory' && (
+        <Suspense fallback={<StateLoading label="Loading Auto Theory & Formula Sheets…" />}>
+          <TheoryLibraryPanel />
+        </Suspense>
       )}
 
       {tab === 'formulas' && (

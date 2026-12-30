@@ -594,6 +594,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { adapter } = get();
     if (!adapter) return;
     await adapter.wipeAllData();
+    try {
+      const { openDefaultBlobStore } = await import('@synadex/database/blob-store');
+      const bs = await openDefaultBlobStore();
+      await bs.clear();
+    } catch {
+      // Ignore blob cleanup failure if storage API is unavailable.
+    }
     const defaults = { ...DEFAULT_SETTINGS };
     applyDomPreferences(defaults);
     set({

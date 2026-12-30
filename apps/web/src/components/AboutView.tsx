@@ -22,7 +22,8 @@ const THIRD_PARTY_NOTICES = [
   { name: 'katex', license: 'MIT', purpose: 'Offline math typesetting' },
   { name: 'ts-fsrs', license: 'MIT', purpose: 'FSRS spaced-repetition scheduler' },
   { name: 'cytoscape', license: 'MIT', purpose: 'Interactive 2D knowledge graph' },
-  { name: 'perfect-freehand', license: 'MIT', purpose: 'Pressure-sensitive freehand ink strokes' }
+  { name: 'perfect-freehand', license: 'MIT', purpose: 'Pressure-sensitive freehand ink strokes' },
+  { name: 'pdfjs-dist', license: 'Apache-2.0', purpose: 'Offline PDF rendering & embedded text extraction' }
 ];
 
 function triggerDownload(filename: string, content: string) {
@@ -82,9 +83,9 @@ export function AboutView() {
           <div><dt className="sx-eyebrow">Developer</dt><dd style={{ margin: '4px 0 0' }}>Synadex Contributors (Open Source)</dd></div>
           <div><dt className="sx-eyebrow">License</dt><dd style={{ margin: '4px 0 0' }}>MIT License (see LICENSE)</dd></div>
           <div><dt className="sx-eyebrow">Mission</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}>Zero-cost, privacy-respecting, offline-first study OS for Indian competitive exams and school learners.</dd></div>
-          <div><dt className="sx-eyebrow">GitHub Repository</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}>Not published yet (local git initialized)</dd></div>
+          <div><dt className="sx-eyebrow">GitHub Repository</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}><a href="https://github.com/shinuXcode/Synadex" target="_blank" rel="noreferrer" style={{ color: 'var(--sx-accent-primary)' }}>github.com/shinuXcode/Synadex</a></dd></div>
           <div><dt className="sx-eyebrow">Public Website</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}>Static showcase ready in <code>apps/showcase/</code> (Vercel-ready)</dd></div>
-          <div><dt className="sx-eyebrow">Contact &amp; Feedback</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}>Issue tracker will be linked once public repository is published.</dd></div>
+          <div><dt className="sx-eyebrow">Contact &amp; Feedback</dt><dd style={{ margin: '4px 0 0', color: 'var(--sx-text-secondary)' }}>GitHub Issues on shinuXcode/Synadex (local-only, zero telemetry).</dd></div>
           <div><dt className="sx-eyebrow">Update Availability</dt><dd style={{ margin: '4px 0 0' }}>{isOnline ? 'Local build 0.1.0 (no remote update feed configured yet)' : 'Offline — updates checked only when online'}</dd></div>
           <div><dt className="sx-eyebrow">Active Storage Engine</dt><dd className="sx-mono" style={{ margin: '4px 0 0' }}>{activeEngine ?? '—'}</dd></div>
         </dl>
